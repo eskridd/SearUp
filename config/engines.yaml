@@ -282,6 +282,49 @@ engines:
         snippet: ".artist-credit"
         thumbnail: ""
 
+  # === Linux Wikis (MediaWiki) ===
+  - name: "archwiki"
+    driver: "mediawiki"
+    category: "it"
+    bang: "!arch"
+    base_url: "https://wiki.archlinux.org/"
+    query_param: "search"
+    timeout: "5s"
+    result_limit: 10
+    weight: 1.2
+    enabled: true
+    settings:
+      api_url: "https://wiki.archlinux.org/api.php"
+      search_limit: 10
+
+  - name: "gentoowiki"
+    driver: "mediawiki"
+    category: "it"
+    bang: "!gentoo"
+    base_url: "https://wiki.gentoo.org/"
+    query_param: "search"
+    timeout: "5s"
+    result_limit: 10
+    weight: 1.1
+    enabled: true
+    settings:
+      api_url: "https://wiki.gentoo.org/api.php"
+      search_limit: 10
+
+  - name: "nixoswiki"
+    driver: "mediawiki"
+    category: "it"
+    bang: "!nixos"
+    base_url: "https://nixos.wiki/"
+    query_param: "search"
+    timeout: "5s"
+    result_limit: 10
+    weight: 1.0
+    enabled: true
+    settings:
+      api_url: "https://nixos.wiki/api.php"
+      search_limit: 10
+
   # === Disabled: rate-limited / anti-bot / API key required ===
   - name: "github"
     driver: "json_api"
@@ -351,3 +394,4 @@ engines:
       headers:
         Accept: "application/json"
         X-Subscription-Token: ""
+
