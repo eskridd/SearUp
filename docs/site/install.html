@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Installation — SearUp</title>
+  <title>Installation, SearUp</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -70,7 +70,7 @@ CGO_ENABLED=0 go build -o searup ./cmd/searup
 ./searup -config config/engines.yaml -addr 127.0.0.1:8080</code></pre>
 
       <h2>Health check</h2>
-      <p>Verify the running instance via <code>GET /healthz</code>:</p>
+      <p>Verify the running instance with <code>GET /healthz</code>.</p>
       <pre><code>curl http://localhost:8080/healthz
 # {"status":"ok"}</code></pre>
     </main>

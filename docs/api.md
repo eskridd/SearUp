@@ -6,7 +6,7 @@ SearUp exposes a small set of HTTP endpoints serving HTML or JSON.
 
 ### `GET /`
 
-Homepage with the search bar, enabled-engine picker, and category chips.
+Homepage with the search bar, enabled engine picker, and category chips.
 
 ### `GET /search`
 
@@ -14,11 +14,11 @@ Run a metasearch query.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
-| `q` | string | Yes | Search query (max 500 bytes). Prefix with `!bang` (e.g. `!w golang`) to query a single engine. Empty queries redirect (`303`) to `/`. |
-| `categories` | string | No | Comma-separated categories (e.g. `images`, `it`, `science`, `dictionaries`, `books`, `music`, `social_media`). When omitted, searches `general` engines. |
+| `q` | string | Yes | Search query (max 500 bytes). Prefix with `!bang` (such as `!w golang`) to query one engine. Empty queries redirect with `303` to `/`. |
+| `categories` | string | No | Comma-separated categories (`images`, `it`, `science`, `dictionaries`, `books`, `music`, `social_media`). When omitted, searches `general` engines. |
 | `format` | string | No | Set to `json` for JSON results instead of HTML. |
 
-Examples:
+Examples.
 
 ```sh
 curl "http://localhost:8080/search?q=golang+concurrency"
@@ -26,7 +26,7 @@ curl "http://localhost:8080/search?q=golang&categories=it"
 curl "http://localhost:8080/search?q=golang&format=json"
 ```
 
-JSON response shape (`format=json`):
+JSON response shape when `format=json`.
 
 ```json
 {
@@ -49,16 +49,15 @@ JSON response shape (`format=json`):
 
 ### `GET /engines`
 
-HTML directory of all configured engines (name, bang, category, driver, enabled/disabled status).
+HTML directory of all configured engines showing name, bang, category, driver, and enabled or disabled status. Pass `?format=json` to receive a summary count.
 
-- Pass `?format=json` to receive a summary count:
-  ```json
-  {"engines": 20}
-  ```
+```json
+{"engines": 20}
+```
 
 ### `GET /healthz`
 
-Returns `200 OK` with:
+Returns HTTP `200` with JSON status.
 
 ```json
 {"status":"ok"}
