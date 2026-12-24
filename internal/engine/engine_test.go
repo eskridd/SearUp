@@ -35,6 +35,7 @@ func (s *stubEngine) Search(ctx context.Context, query string) ([]models.SearchR
 }
 
 func TestRunAllMergesAndDeduplicates(t *testing.T) {
+	ResetCache()
 	a := &stubEngine{name: "a", results: []models.SearchResult{
 		{Title: "One", URL: "https://example.com/one"},
 		{Title: "Shared", URL: "https://example.com/shared"},
@@ -44,7 +45,7 @@ func TestRunAllMergesAndDeduplicates(t *testing.T) {
 		{Title: "Two", URL: "https://example.com/two"},
 	}}
 
-	response := RunAll(context.Background(), []Engine{a, b}, "query", Options{Budget: 2 * time.Second})
+	response := RunAll(context.Background(), []Engine{a, b}, "query", Options{Budget: 2 * time.Second}, nil, "")
 
 	if len(response.Results) != 3 {
 		t.Fatalf("expected 3 unique results, got %d", len(response.Results))
@@ -58,12 +59,13 @@ func TestRunAllMergesAndDeduplicates(t *testing.T) {
 }
 
 func TestRunAllRecordsFailuresWithoutAbort(t *testing.T) {
+	ResetCache()
 	good := &stubEngine{name: "good", results: []models.SearchResult{
 		{Title: "One", URL: "https://example.com/one"},
 	}}
 	bad := &stubEngine{name: "bad", err: errors.New("network error")}
 
-	response := RunAll(context.Background(), []Engine{bad, good}, "query", Options{Budget: 2 * time.Second})
+	response := RunAll(context.Background(), []Engine{bad, good}, "query", Options{Budget: 2 * time.Second}, nil, "")
 
 	if len(response.Results) != 1 {
 		t.Fatalf("expected 1 result, got %d", len(response.Results))
@@ -74,8 +76,9 @@ func TestRunAllRecordsFailuresWithoutAbort(t *testing.T) {
 }
 
 func TestRunAllAllFailHasNoResults(t *testing.T) {
+	ResetCache()
 	bad := &stubEngine{name: "bad", err: errors.New("boom")}
-	response := RunAll(context.Background(), []Engine{bad}, "query", Options{Budget: 2 * time.Second})
+	response := RunAll(context.Background(), []Engine{bad}, "query", Options{Budget: 2 * time.Second}, nil, "")
 
 	if response.HasResults {
 		t.Fatalf("expected no results")
@@ -86,9 +89,10 @@ func TestRunAllAllFailHasNoResults(t *testing.T) {
 }
 
 func TestRunAllHonoursBudget(t *testing.T) {
+	ResetCache()
 	slow := &stubEngine{name: "slow", delay: 5 * time.Second}
 	started := time.Now()
-	response := RunAll(context.Background(), []Engine{slow}, "query", Options{Budget: 300 * time.Millisecond})
+	response := RunAll(context.Background(), []Engine{slow}, "query", Options{Budget: 300 * time.Millisecond}, nil, "")
 	elapsed := time.Since(started)
 
 	if elapsed > 2*time.Second {

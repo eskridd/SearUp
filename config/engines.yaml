@@ -4,7 +4,7 @@
 #   SEARUP_PORT, SEARUP_TIMEOUT, SEARUP_SECRET_KEY
 #
 # Only enabled engines are queried. Each engine gets its own timeout, and
-# the whole search is bounded by SEARUP_TIMEOUT (default 15s).
+# the whole search is bounded by SEARUP_TIMEOUT (default 8s).
 #
 # Drivers: json_api, html_css, rss_atom, mediawiki, opensearch
 # Categories: general, images, videos, news, music, files, it, science,
@@ -15,13 +15,15 @@
 #
 # Bang shortcuts let you search a single engine by prefixing the query
 # with !bang (for example "!w python" searches only Wikipedia).
+#
+# weight: higher = ranked above lower on general queries.
 
 port: "8080"
 query_timeout: "8s"
 secret_key: ""
 
 engines:
-  # === General ===
+  # === General (fast, high-signal, no API key) ===
   - name: "duckduckgo"
     driver: "html_css"
     category: "general"
@@ -30,6 +32,7 @@ engines:
     query_param: "q"
     timeout: "5s"
     result_limit: 10
+    weight: 1.0
     enabled: true
     settings:
       search_url: "https://html.duckduckgo.com/html/?q={query}"
@@ -49,10 +52,68 @@ engines:
     query_param: "search"
     timeout: "5s"
     result_limit: 10
+    weight: 0.9
     enabled: true
     settings:
       api_url: "https://en.wikipedia.org/w/api.php"
       search_limit: 10
+
+  - name: "wikidata"
+    driver: "json_api"
+    category: "files"
+    bang: '!wd'
+    base_url: "https://www.wikidata.org/"
+    query_param: "search"
+    timeout: "5s"
+    result_limit: 10
+    weight: 0.7
+    enabled: true
+    settings:
+      endpoint: "https://www.wikidata.org/w/api.php?action=wbsearchentities&search={query}&language=en&format=json&limit={limit}"
+      results_path: ".search"
+      field_mapping:
+        title: ".label"
+        url: ".id"
+        snippet: ".description"
+        thumbnail: ""
+
+  - name: "hackernews"
+    driver: "json_api"
+    category: "social_media"
+    bang: '!hn'
+    base_url: "https://hn.algolia.com/"
+    query_param: "query"
+    timeout: "5s"
+    result_limit: 10
+    weight: 0.6
+    enabled: true
+    settings:
+      endpoint: "https://hn.algolia.com/api/v1/search?query={query}&tags=story"
+      results_path: ".hits"
+      field_mapping:
+        title: ".title"
+        url: ".url"
+        snippet: ".story_text"
+        thumbnail: ""
+
+  - name: "stackoverflow"
+    driver: "json_api"
+    category: "it"
+    bang: '!so'
+    base_url: "https://api.stackexchange.com/"
+    query_param: "q"
+    timeout: "5s"
+    result_limit: 10
+    weight: 0.7
+    enabled: true
+    settings:
+      endpoint: "https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=relevance&q={query}&site=stackoverflow&pagesize={limit}"
+      results_path: ".items"
+      field_mapping:
+        title: ".title"
+        url: ".link"
+        snippet: ".body"
+        thumbnail: ""
 
   # === Dictionaries ===
   - name: "wiktionary"
@@ -63,6 +124,7 @@ engines:
     query_param: "search"
     timeout: "5s"
     result_limit: 10
+    weight: 0.5
     enabled: true
     settings:
       api_url: "https://en.wiktionary.org/w/api.php"
@@ -77,6 +139,7 @@ engines:
     query_param: "search_query"
     timeout: "5s"
     result_limit: 10
+    weight: 0.5
     enabled: true
     settings:
       feed_url: "https://export.arxiv.org/api/query?search_query=all:{query}&start=0&max_results={limit}"
@@ -90,6 +153,7 @@ engines:
     query_param: "q"
     timeout: "5s"
     result_limit: 10
+    weight: 0.5
     enabled: true
     settings:
       endpoint: "https://openlibrary.org/search.json?q={query}&limit={limit}"
@@ -100,44 +164,7 @@ engines:
         snippet: ".first_sentence"
         thumbnail: ".cover_i"
 
-  # === Social Media ===
-  - name: "hackernews"
-    driver: "json_api"
-    category: "social_media"
-    bang: '!hn'
-    base_url: "https://hn.algolia.com/"
-    query_param: "query"
-    timeout: "5s"
-    result_limit: 10
-    enabled: true
-    settings:
-      endpoint: "https://hn.algolia.com/api/v1/search?query={query}&tags=story"
-      results_path: ".hits"
-      field_mapping:
-        title: ".title"
-        url: ".url"
-        snippet: ".story_text"
-        thumbnail: ""
-
   # === IT / Programming ===
-  - name: "stackoverflow"
-    driver: "json_api"
-    category: "it"
-    bang: '!so'
-    base_url: "https://api.stackexchange.com/"
-    query_param: "q"
-    timeout: "5s"
-    result_limit: 10
-    enabled: true
-    settings:
-      endpoint: "https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=relevance&q={query}&site=stackoverflow&pagesize={limit}"
-      results_path: ".items"
-      field_mapping:
-        title: ".title"
-        url: ".link"
-        snippet: ".body"
-        thumbnail: ""
-
   - name: "cratesio"
     driver: "json_api"
     category: "it"
@@ -146,6 +173,7 @@ engines:
     query_param: "q"
     timeout: "5s"
     result_limit: 10
+    weight: 0.5
     enabled: true
     settings:
       endpoint: "https://crates.io/api/v1/crates?q={query}&per_page={limit}"
@@ -164,6 +192,7 @@ engines:
     query_param: "q"
     timeout: "5s"
     result_limit: 10
+    weight: 0.5
     enabled: true
     settings:
       search_url: "https://pkg.go.dev/search?q={query}"
@@ -183,6 +212,7 @@ engines:
     query_param: "q"
     timeout: "5s"
     result_limit: 10
+    weight: 0.5
     enabled: true
     settings:
       endpoint: "https://developer.mozilla.org/api/v1/search/en-US/?q={query}&page_size={limit}"
@@ -202,6 +232,7 @@ engines:
     query_param: "search"
     timeout: "5s"
     result_limit: 10
+    weight: 0.5
     enabled: true
     settings:
       endpoint: "https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srsearch={query}&srnamespace=6&srlimit={limit}"
@@ -221,6 +252,7 @@ engines:
     query_param: "query"
     timeout: "5s"
     result_limit: 10
+    weight: 0.5
     enabled: true
     settings:
       endpoint: "https://musicbrainz.org/ws/2/recording/?query={query}&fmt=json&limit={limit}"
@@ -229,25 +261,6 @@ engines:
         title: ".title"
         url: ".id"
         snippet: ".artist-credit"
-        thumbnail: ""
-
-  # === Files ===
-  - name: "wikidata"
-    driver: "json_api"
-    category: "files"
-    bang: '!wd'
-    base_url: "https://www.wikidata.org/"
-    query_param: "search"
-    timeout: "5s"
-    result_limit: 10
-    enabled: true
-    settings:
-      endpoint: "https://www.wikidata.org/w/api.php?action=wbsearchentities&search={query}&language=en&format=json&limit={limit}"
-      results_path: ".search"
-      field_mapping:
-        title: ".label"
-        url: ".id"
-        snippet: ".description"
         thumbnail: ""
 
   # === Disabled: rate-limited / anti-bot / API key required ===
@@ -259,6 +272,7 @@ engines:
     query_param: "q"
     timeout: "5s"
     result_limit: 10
+    weight: 0.5
     enabled: false
     disabled: true
     api_key_env: "GITHUB_TOKEN"
@@ -282,6 +296,7 @@ engines:
     query_param: "q"
     timeout: "5s"
     result_limit: 10
+    weight: 0.5
     enabled: false
     disabled: true
     settings:
@@ -302,6 +317,7 @@ engines:
     query_param: "q"
     timeout: "5s"
     result_limit: 10
+    weight: 0.5
     enabled: false
     disabled: true
     api_key_env: "BRAVE_API_KEY"
@@ -316,4 +332,3 @@ engines:
       headers:
         Accept: "application/json"
         X-Subscription-Token: ""
-

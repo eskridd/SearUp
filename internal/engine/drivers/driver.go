@@ -3,10 +3,12 @@ package drivers
 import (
 	"errors"
 	"fmt"
+	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/eskridd/SearUp/internal/engine"
 	"github.com/eskridd/SearUp/internal/models"
@@ -44,6 +46,7 @@ type Config struct {
 	QueryParam  string
 	ResultLimit int
 	Timeout     string
+	Weight      float64
 	Enabled     bool
 	APIKeyEnv   string
 	Settings    map[string]interface{}
@@ -52,6 +55,17 @@ type Config struct {
 var ErrNoResults = errors.New("no results")
 
 const userAgent = "SearUp/1.0 (+self-hosted metasearch)"
+
+var sharedTransport = &http.Transport{
+	MaxIdleConns:        100,
+	MaxIdleConnsPerHost: 10,
+	IdleConnTimeout:     90 * time.Second,
+	ForceAttemptHTTP2:   true,
+}
+
+var SharedClient = &http.Client{
+	Transport: sharedTransport,
+}
 
 func UserAgent() string { return userAgent }
 

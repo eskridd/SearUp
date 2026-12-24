@@ -86,7 +86,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response := engine.RunAll(r.Context(), engines, query, engine.Options{Budget: s.cfg.QueryTimeout})
+	response := engine.RunAll(r.Context(), engines, query, engine.Options{Budget: s.cfg.QueryTimeout}, categories, bang)
 	view := searchView{
 		Query:      rawQuery,
 		Bang:       bang,

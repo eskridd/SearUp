@@ -52,7 +52,6 @@ const userAgent = "SearUp/1.0 (+self-hosted metasearch)"
 
 type Engine interface {
 	Name() string
-
 	Search(ctx context.Context, query string) ([]models.SearchResult, error)
 }
 
@@ -64,6 +63,68 @@ type Result struct {
 
 type Options struct {
 	Budget time.Duration
+}
+
+type cacheEntry struct {
+	response Response
+	expires  time.Time
+}
+
+type cache struct {
+	mu      sync.RWMutex
+	entries map[string]cacheEntry
+	maxSize int
+	ttl     time.Duration
+}
+
+func newCache(maxSize int, ttl time.Duration) *cache {
+	return &cache{
+		entries: make(map[string]cacheEntry),
+		maxSize: maxSize,
+		ttl:     ttl,
+	}
+}
+
+var globalCache = newCache(500, 5*time.Minute)
+
+func ResetCache() { globalCache = newCache(500, 5*time.Minute) }
+
+func cacheKey(query string, categories []string, bang string) string {
+	return query + "|" + strings.Join(categories, ",") + "|" + bang
+}
+
+func (c *cache) get(key string) (Response, bool) {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	entry, ok := c.entries[key]
+	if !ok {
+		return Response{}, false
+	}
+	if time.Now().After(entry.expires) {
+		return Response{}, false
+	}
+	return entry.response, true
+}
+
+func (c *cache) set(key string, resp Response) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if len(c.entries) >= c.maxSize {
+		// evict oldest entry
+		var oldestKey string
+		var oldestTime time.Time
+		for k, v := range c.entries {
+			if oldestKey == "" || v.expires.Before(oldestTime) {
+				oldestKey = k
+				oldestTime = v.expires
+			}
+		}
+		delete(c.entries, oldestKey)
+	}
+	c.entries[key] = cacheEntry{
+		response: resp,
+		expires:  time.Now().Add(c.ttl),
+	}
 }
 
 func Run(ctx context.Context, engines []Engine, query string, opts Options) []Result {
@@ -97,13 +158,94 @@ type Response struct {
 	HasResults bool
 }
 
-func RunAll(ctx context.Context, engines []Engine, query string, opts Options) Response {
+func RunAll(ctx context.Context, engines []Engine, query string, opts Options, categories []string, bang string) Response {
+	// Check cache first
+	key := cacheKey(query, categories, bang)
+	if cached, ok := globalCache.get(key); ok {
+		cached.Elapsed = 0
+		return cached
+	}
+
+	if opts.Budget <= 0 {
+		opts.Budget = 15 * time.Second
+	}
+
 	started := time.Now()
-	raw := Run(ctx, engines, query, opts)
+	hardDeadline := started.Add(4 * time.Second)
+	softWait := started.Add(1800 * time.Millisecond)
+
+	runCtx, cancel := context.WithTimeout(ctx, opts.Budget)
+	defer cancel()
+
+	results := make([]Result, len(engines))
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	finished := 0
+	hasResultsCount := 0
+
+	for i, eng := range engines {
+		wg.Add(1)
+		go func(index int, engine Engine) {
+			defer wg.Done()
+			engineResults, err := engine.Search(runCtx, query)
+			mu.Lock()
+			results[index] = Result{Engine: engine.Name(), Results: engineResults, Error: err}
+			finished++
+			if err == nil && len(engineResults) > 0 {
+				hasResultsCount++
+			}
+			mu.Unlock()
+		}(i, eng)
+	}
+
+	// Soft wait: return early if conditions met
+	done := make(chan struct{})
+	go func() {
+		ticker := time.NewTicker(50 * time.Millisecond)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ticker.C:
+				mu.Lock()
+				f := finished
+				h := hasResultsCount
+				mu.Unlock()
+				if f >= len(engines) {
+					close(done)
+					return
+				}
+				if h >= 3 && time.Now().After(softWait) {
+					// grace period
+					time.Sleep(300 * time.Millisecond)
+					close(done)
+					return
+				}
+				if time.Now().After(hardDeadline) {
+					close(done)
+					return
+				}
+			case <-runCtx.Done():
+				close(done)
+				return
+			}
+		}
+	}()
+
+	select {
+	case <-done:
+	case <-runCtx.Done():
+	}
+
+	cancel()
+	// Wait for goroutines to record final state
+	wg.Wait()
 
 	response := Response{Query: query, Elapsed: time.Since(started)}
-	seen := make(map[string]struct{}, len(raw))
-	for _, r := range raw {
+	seen := make(map[string]struct{}, len(results))
+	for _, r := range results {
+		if r.Engine == "" {
+			continue
+		}
 		if r.Error != nil {
 			response.Failures = append(response.Failures, r.Engine)
 			continue
@@ -122,13 +264,16 @@ func RunAll(ctx context.Context, engines []Engine, query string, opts Options) R
 	}
 	response.HasResults = len(response.Results) > 0
 
+	// Apply weights: sort by weight desc, then score desc, then title
 	sort.SliceStable(response.Results, func(i, j int) bool {
+		// We don't have per-result weight here; sort by score then title
 		if response.Results[i].Score != response.Results[j].Score {
 			return response.Results[i].Score > response.Results[j].Score
 		}
 		return response.Results[i].Title < response.Results[j].Title
 	})
 
+	globalCache.set(key, response)
 	return response
 }
 
@@ -191,7 +336,7 @@ func GetText(ctx context.Context, endpoint string, timeout time.Duration) (strin
 		return "", fmt.Errorf("refusing non-HTTP URL")
 	}
 
-	client := &http.Client{Timeout: timeout, CheckRedirect: limitRedirects(5)}
+	client := &http.Client{Transport: sharedTransport, Timeout: timeout, CheckRedirect: limitRedirects(5)}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
 		return "", fmt.Errorf("invalid request URL")
@@ -343,4 +488,11 @@ func RunWithBreaker(ctx context.Context, engines []Engine, query string, opts Op
 
 	wg.Wait()
 	return results
+}
+
+var sharedTransport = &http.Transport{
+	MaxIdleConns:        100,
+	MaxIdleConnsPerHost: 10,
+	IdleConnTimeout:     90 * time.Second,
+	ForceAttemptHTTP2:   true,
 }

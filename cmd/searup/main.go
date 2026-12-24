@@ -29,11 +29,19 @@ func main() {
 	}
 }
 
+var version = "dev"
+
 func run() error {
 	configPath := flag.String("config", "config/engines.yaml", "path to the engine configuration YAML")
 	addr := flag.String("addr", "", "address to listen on, for example 0.0.0.0:8080")
 	healthcheck := flag.Bool("healthcheck", false, "check the listening port and exit")
+	showVersion := flag.Bool("version", false, "print version and exit")
 	flag.Parse()
+
+	if *showVersion {
+		fmt.Println(version)
+		return nil
+	}
 
 	log := slog.New(slog.NewTextHandler(os.Stdout, nil))
 

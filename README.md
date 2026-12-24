@@ -4,11 +4,18 @@ Privacy-respecting, self-hosted metasearch engine
 
 <p align="center">
   <img alt="Status: Early Development" src="https://img.shields.io/badge/status-early%20development-orange" />
+  <a href="https://github.com/eskridd/SearUp/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/eskridd/SearUp/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="https://github.com/eskridd/SearUp/releases"><img alt="Release" src="https://img.shields.io/github/v/release/eskridd/SearUp" /></a>
 </p>
 
 Searup sends your query to multiple search engines and combines the results into one page. It runs on your own hardware, keeps no search history of its own, and does not require an account.
 
 Licensed under the [MIT License](LICENSE). Copyright (c) 2026 eskrid.
+
+## Install
+
+- Pre-built binary: download from [GitHub Releases](https://github.com/eskridd/SearUp/releases).
+- Docker: `docker run -p 8080:8080 ghcr.io/eskridd/searup:latest`
 
 ## Quick start
 

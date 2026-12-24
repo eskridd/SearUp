@@ -19,6 +19,7 @@ type EngineConfig struct {
 	QueryParam  string                 `yaml:"query_param"`
 	ResultLimit int                    `yaml:"result_limit"`
 	Timeout     string                 `yaml:"timeout"`
+	Weight      float64                `yaml:"weight"`
 	Enabled     bool                   `yaml:"enabled"`
 	Disabled    bool                   `yaml:"disabled"`
 	APIKeyEnv   string                 `yaml:"api_key_env"`
@@ -123,9 +124,11 @@ func Load(yamlPath string) (Config, error) {
 			engine.ResultLimit = 10
 		}
 		if engine.Timeout == "" {
-			engine.Timeout = "8s"
+			engine.Timeout = "5s"
 		}
-
+		if engine.Weight <= 0 {
+			engine.Weight = 1.0
+		}
 		if engine.Disabled {
 			engine.Enabled = false
 		}

@@ -47,6 +47,7 @@ func (s *stubEngine) Search(ctx context.Context, query string) ([]models.SearchR
 }
 
 func newTestServer(t *testing.T, engines ...engine.Engine) http.Handler {
+	engine.ResetCache()
 	t.Helper()
 	cfg := config.Config{
 		Port:         "8080",

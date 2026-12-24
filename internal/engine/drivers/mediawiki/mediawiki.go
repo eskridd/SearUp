@@ -51,7 +51,7 @@ func New(cfg drivers.Config) (*Driver, error) {
 
 	return &Driver{
 		cfg:    cfg,
-		client: &http.Client{Timeout: timeout},
+		client: &http.Client{Transport: drivers.SharedClient.Transport, Timeout: timeout},
 		apiURL: apiURL,
 		limit:  limit,
 	}, nil
