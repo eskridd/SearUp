@@ -1,6 +1,10 @@
 # Searup
 
 <p align="center">
+  <img src="https://raw.githubusercontent.com/eskridd/assets5b/main/grerfvx.gif" alt="Null's second Banner GIF" width="50%" />
+</p>
+
+<p align="center">
   <img src="assets/magnifying_glass.svg" alt="SearUp magnifying glass" width="96" />
 </p>
 
@@ -67,3 +71,4 @@ The engine configuration lives in `config/engines.yaml` and can be overridden wi
 ## Contributing
 
 Issues and pull requests go on GitHub. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open one.
+
