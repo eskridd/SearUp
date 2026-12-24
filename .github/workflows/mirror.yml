@@ -23,7 +23,7 @@ jobs:
 
       - name: Set up SSH agent for Tangled
         if: ${{ env.TANGLED_KEY != '' }}
-        uses: webfactory/ssh-agent@v0.9.0
+        uses: webfactory/ssh-agent@v0.10.0
         with:
           ssh-private-key: ${{ secrets.TANGLED_SSH_KEY }}
 
