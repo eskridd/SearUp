@@ -1,5 +1,11 @@
 # Mirroring
 
+Codeberg (https://codeberg.org/vfz/SearUp) and Tangled (https://tangled.org/rage.tngl.sh/searup) are read-only mirrors. All issues, pull requests and discussions go to GitHub (https://github.com/eskridd/SearUp) only.
+
+Manual sync:
+git push --mirror https://codeberg.org/vfz/SearUp.git
+git push --mirror git@tangled.org:rage.tngl.sh/searup.git
+
 Searup keeps GitHub as the primary host. Codeberg and Tangled are read-only mirrors that receive every branch and tag push from GitHub.
 
 ## Primary host

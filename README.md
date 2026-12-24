@@ -12,6 +12,8 @@ Searup sends your query to multiple search engines and combines the results into
 
 Licensed under the [MIT License](LICENSE). Copyright (c) 2026 eskrid.
 
+Codeberg (https://codeberg.org/vfz/SearUp) and Tangled (https://tangled.org/rage.tngl.sh/searup) are read-only mirrors. All issues, pull requests and discussions go to GitHub (https://github.com/eskridd/SearUp) only.
+
 ## Configuration
 
 - `SEARUP_TRUSTED_PROXIES` - comma-separated trusted proxy IPs/CIDRs for X-Forwarded-For handling.
