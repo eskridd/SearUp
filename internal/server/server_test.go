@@ -234,3 +234,75 @@ func TestEngineReceivesQuery(t *testing.T) {
 		t.Fatalf("engine was not called")
 	}
 }
+
+func TestStrictCSPAndNoInlineScripts(t *testing.T) {
+	handler := newTestServer(t, &stubEngine{name: "stub", results: []models.SearchResult{
+		{Title: "Result One", URL: "https://example.com/one", Snippet: "snippet", Engine: "stub"},
+	}})
+
+	for _, path := range []string{"/", "/search?q=hello", "/engines"} {
+		t.Run(path, func(t *testing.T) {
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+			if rec.Code != http.StatusOK {
+				t.Fatalf("status = %d", rec.Code)
+			}
+			csp := rec.Header().Get("Content-Security-Policy")
+			if !strings.Contains(csp, "script-src 'self'") {
+				t.Errorf("CSP missing script-src 'self': %q", csp)
+			}
+			for _, part := range strings.Split(csp, ";") {
+				part = strings.TrimSpace(part)
+				if strings.HasPrefix(part, "script-src") && strings.Contains(part, "'unsafe-inline'") {
+					t.Errorf("script-src must not allow 'unsafe-inline': %q", part)
+				}
+			}
+			body := rec.Body.String()
+			if strings.Contains(body, "<script>") {
+				t.Errorf("%s contains inline <script> block", path)
+			}
+			if strings.Contains(body, "onclick=") {
+				t.Errorf("%s contains inline onclick handler", path)
+			}
+			if !strings.Contains(body, `<script src="/static/theme.js"></script>`) {
+				t.Errorf("%s missing /static/theme.js script tag", path)
+			}
+			if !strings.Contains(body, `class="site-header"`) || !strings.Contains(body, `class="theme-toggle"`) || !strings.Contains(body, `class="site-footer"`) {
+				t.Errorf("%s missing shared header/toggle/footer", path)
+			}
+			if !strings.Contains(body, `href="/engines">Engines</a>`) || !strings.Contains(body, `MIT License</a>`) {
+				t.Errorf("%s footer does not match shared footer", path)
+			}
+		})
+	}
+}
+
+func TestHomeFiltersDisabledEngines(t *testing.T) {
+	engine.ResetCache()
+	enabledEng := &stubEngine{name: "enabled_one"}
+	disabledEng := &stubEngine{name: "disabled_one"}
+	cfg := config.Config{
+		Port:         "8080",
+		QueryTimeout: 3 * time.Second,
+		Engines: []config.EngineConfig{
+			{Name: "enabled_one", Enabled: true, Category: "general"},
+			{Name: "disabled_one", Enabled: false, Category: "general"},
+		},
+	}
+	srv, err := New(cfg, []engine.Engine{enabledEng, disabledEng}, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	rec := httptest.NewRecorder()
+	srv.Routes().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d", rec.Code)
+	}
+	body := rec.Body.String()
+	if !strings.Contains(body, "enabled_one") {
+		t.Errorf("home page missing enabled engine")
+	}
+	if strings.Contains(body, "disabled_one") {
+		t.Errorf("home page must not include disabled engine")
+	}
+}

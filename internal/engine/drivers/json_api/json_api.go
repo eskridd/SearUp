@@ -16,13 +16,14 @@ import (
 )
 
 type Driver struct {
-	cfg      drivers.Config
-	client   *http.Client
-	apiKey   string
-	endpoint string
-	results  string
-	mapping  map[string]string
-	headers  map[string]string
+	cfg         drivers.Config
+	urlTemplate string
+	client      *http.Client
+	apiKey      string
+	endpoint    string
+	results     string
+	mapping     map[string]string
+	headers     map[string]string
 }
 
 func New(cfg drivers.Config) (*Driver, error) {
@@ -35,6 +36,7 @@ func New(cfg drivers.Config) (*Driver, error) {
 		return nil, fmt.Errorf("json_api driver %q missing endpoint or search_url", cfg.Name)
 	}
 	resultsPath, _ := settings["results_path"].(string)
+	urlTemplate, _ := settings["url_template"].(string)
 	if resultsPath == "" {
 		resultsPath = ".results"
 	}
@@ -75,13 +77,14 @@ func New(cfg drivers.Config) (*Driver, error) {
 	}
 
 	return &Driver{
-		cfg:      cfg,
-		client:   &http.Client{Transport: drivers.SharedClient.Transport, Timeout: timeout},
-		apiKey:   apiKey,
-		endpoint: endpoint,
-		results:  resultsPath,
-		mapping:  mapping,
-		headers:  headers,
+		cfg:         cfg,
+		client:      &http.Client{Transport: drivers.SharedClient.Transport, Timeout: timeout},
+		apiKey:      apiKey,
+		endpoint:    endpoint,
+		results:     resultsPath,
+		urlTemplate: urlTemplate,
+		mapping:     mapping,
+		headers:     headers,
 	}, nil
 }
 
@@ -140,7 +143,16 @@ func (d *Driver) Search(ctx context.Context, query string) ([]models.SearchResul
 		items = items[:limit]
 	}
 
-	return drivers.ModelsFromItems(items, d.cfg.Name, d.mapping), nil
+	results := drivers.ModelsFromItems(items, d.cfg.Name, d.mapping)
+	if d.urlTemplate != "" {
+		for i := range results {
+			u := results[i].URL
+			if u != "" && !strings.HasPrefix(u, "http://") && !strings.HasPrefix(u, "https://") {
+				results[i].URL = fmt.Sprintf(d.urlTemplate, u)
+			}
+		}
+	}
+	return results, nil
 }
 
 type HTTPError struct {

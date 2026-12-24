@@ -289,14 +289,15 @@ func RunAll(ctx context.Context, engines []Engine, query string, opts Options, c
 
 func truncateSnippet(s string) string {
 	s = strings.Join(strings.Fields(s), " ")
-	if len(s) <= 220 {
+	runes := []rune(s)
+	if len(runes) <= 220 {
 		return s
 	}
-	cut := s[:220]
+	cut := string(runes[:220])
 	if idx := strings.LastIndex(cut, " "); idx > 0 {
 		cut = cut[:idx]
 	}
-	return cut + "…"
+	return strings.TrimRight(cut, " ") + "…"
 }
 
 func dedupeKey(rawURL string) string {

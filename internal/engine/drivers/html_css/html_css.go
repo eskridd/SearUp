@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"html"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -128,9 +130,9 @@ func (d *Driver) Search(ctx context.Context, query string) ([]models.SearchResul
 				snippet = strings.TrimSpace(s.Find(d.snippetSel).Text())
 			}
 			results = append(results, models.SearchResult{
-				Title:   title,
-				URL:     urlVal,
-				Snippet: snippet,
+				Title:   html.UnescapeString(title),
+				URL:     unwrapDDG(urlVal),
+				Snippet: html.UnescapeString(snippet),
 				Engine:  d.cfg.Name,
 			})
 		})
@@ -155,6 +157,7 @@ func (d *Driver) parseResult(s *goquery.Selection) models.SearchResult {
 	if urlVal == "" && d.urlSel != "" {
 		urlVal, _ = s.Attr(d.urlAttr)
 	}
+	urlVal = unwrapDDG(urlVal)
 
 	snippet := ""
 	if d.snippetSel != "" {
@@ -167,9 +170,9 @@ func (d *Driver) parseResult(s *goquery.Selection) models.SearchResult {
 	}
 
 	return models.SearchResult{
-		Title:     title,
+		Title:     html.UnescapeString(title),
 		URL:       urlVal,
-		Snippet:   snippet,
+		Snippet:   html.UnescapeString(snippet),
 		Engine:    d.cfg.Name,
 		Thumbnail: thumbnail,
 	}
@@ -188,4 +191,29 @@ func classifyError(err error) error {
 		return errors.New("request timed out")
 	}
 	return errors.New("network error")
+}
+
+func unwrapDDG(raw string) string {
+	if raw == "" {
+		return raw
+	}
+	u, err := url.Parse(raw)
+	if err != nil {
+		return raw
+	}
+	host := strings.ToLower(u.Hostname())
+	isDDG := (host == "" || host == "duckduckgo.com" || strings.HasSuffix(host, ".duckduckgo.com")) &&
+		strings.HasPrefix(u.Path, "/l/")
+	if !isDDG {
+		return raw
+	}
+	q := u.Query().Get("uddg")
+	if q == "" {
+		return raw
+	}
+	target, err := url.Parse(q)
+	if err != nil || (target.Scheme != "http" && target.Scheme != "https") {
+		return raw
+	}
+	return q
 }

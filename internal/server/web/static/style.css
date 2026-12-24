@@ -254,10 +254,13 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
   display: grid;
   grid-template-columns: 1fr;
   gap: 1.5rem;
+  align-items: start;
 }
 
+.results-main { min-width: 0; }
+
 @media (min-width: 900px) {
-  .results-layout { grid-template-columns: 2fr 300px; }
+  .results-layout { grid-template-columns: minmax(0, 1fr) 300px; }
 }
 
 .results { list-style: none; margin: 0; padding: 0; }
@@ -316,12 +319,15 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  overflow: hidden;
+  min-width: 0;
 }
 
 .image-thumb {
   width: 100%;
   height: 150px;
   object-fit: cover;
+  display: block;
   background: var(--surface);
   border-radius: var(--radius);
 }
@@ -333,6 +339,7 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
   font-weight: 600;
   color: var(--text);
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .image-title:hover { text-decoration: underline; }
@@ -345,8 +352,14 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
   background: var(--surface);
   padding: 1rem;
   font-size: 0.9rem;
-  position: sticky;
-  top: 1rem;
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .infobox {
+    position: sticky;
+    top: 1rem;
+  }
 }
 
 .infobox-header {

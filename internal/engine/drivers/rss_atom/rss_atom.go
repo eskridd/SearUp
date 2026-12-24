@@ -135,9 +135,9 @@ func fromRSS(f rssFeed, name string, limit int) []models.SearchResult {
 			break
 		}
 		results = append(results, models.SearchResult{
-			Title:   strings.TrimSpace(item.Title),
+			Title:   strings.TrimSpace(drivers.StripHTML(item.Title)),
 			URL:     strings.TrimSpace(item.Link),
-			Snippet: strings.TrimSpace(item.Description),
+			Snippet: strings.TrimSpace(drivers.StripHTML(item.Description)),
 			Engine:  name,
 		})
 	}
@@ -151,9 +151,9 @@ func fromAtom(f atomFeed, name string, limit int) []models.SearchResult {
 			break
 		}
 		results = append(results, models.SearchResult{
-			Title:   strings.TrimSpace(entry.Title),
+			Title:   strings.TrimSpace(drivers.StripHTML(entry.Title)),
 			URL:     strings.TrimSpace(entry.Link.Href),
-			Snippet: strings.TrimSpace(entry.Summary),
+			Snippet: strings.TrimSpace(drivers.StripHTML(entry.Summary)),
 			Engine:  name,
 		})
 	}

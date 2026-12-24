@@ -76,6 +76,7 @@ engines:
         url: ".id"
         snippet: ".description"
         thumbnail: ""
+      url_template: "https://www.wikidata.org/wiki/%s"
 
   - name: "hackernews"
     driver: "json_api"

@@ -3,8 +3,10 @@ package drivers
 import (
 	"errors"
 	"fmt"
+	"html"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -59,6 +61,7 @@ const userAgent = "SearUp/1.0 (+self-hosted metasearch)"
 var sharedTransport = &http.Transport{
 	MaxIdleConns:        100,
 	MaxIdleConnsPerHost: 32,
+	MaxConnsPerHost:     32,
 	IdleConnTimeout:     90 * time.Second,
 	ForceAttemptHTTP2:   true,
 }
@@ -75,7 +78,14 @@ func ExpandURL(template, query string, limit int) string {
 	return result
 }
 
-func FieldFromMap(data map[string]interface{}, path string) string {
+var htmlTagRe = regexp.MustCompile(`</?[a-zA-Z!][^>]*>`)
+
+// StripHTML removes HTML tags and unescapes HTML entities.
+func StripHTML(s string) string {
+	return html.UnescapeString(htmlTagRe.ReplaceAllString(s, ""))
+}
+
+func rawFieldFromMap(data map[string]interface{}, path string) string {
 	if data == nil || path == "" {
 		return ""
 	}
@@ -98,6 +108,10 @@ func FieldFromMap(data map[string]interface{}, path string) string {
 	default:
 		return fmt.Sprintf("%v", v)
 	}
+}
+
+func FieldFromMap(data map[string]interface{}, path string) string {
+	return html.UnescapeString(rawFieldFromMap(data, path))
 }
 
 func ArrayFromMap(data map[string]interface{}, path string) []interface{} {
@@ -127,15 +141,16 @@ func ModelsFromItems(items []interface{}, name string, mapping map[string]string
 		if !ok {
 			continue
 		}
-		title := FieldFromMap(m, mapping["title"])
+		title := strings.TrimSpace(StripHTML(rawFieldFromMap(m, mapping["title"])))
 		if title == "" {
 			continue
 		}
 		results = append(results, models.SearchResult{
-			Title:   title,
-			URL:     FieldFromMap(m, mapping["url"]),
-			Snippet: FieldFromMap(m, mapping["snippet"]),
-			Engine:  name,
+			Title:     title,
+			URL:       FieldFromMap(m, mapping["url"]),
+			Snippet:   strings.TrimSpace(StripHTML(rawFieldFromMap(m, mapping["snippet"]))),
+			Engine:    name,
+			Thumbnail: FieldFromMap(m, mapping["thumbnail"]),
 		})
 	}
 	return results

@@ -116,7 +116,7 @@ func (s *Server) securityHeaders(next http.Handler) http.Handler {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("X-Frame-Options", "DENY")
 		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'")
 		w.Header().Set("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
 		next.ServeHTTP(w, r)
 	})
@@ -343,9 +343,15 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, name string, dat
 }
 
 func (s *Server) engineNames() []string {
+	enabled := make(map[string]struct{}, len(s.cfg.Engines))
+	for _, ec := range s.cfg.EnabledEngines() {
+		enabled[ec.Name] = struct{}{}
+	}
 	names := make([]string, 0, len(s.engines))
 	for _, e := range s.engines {
-		names = append(names, e.Name())
+		if _, ok := enabled[e.Name()]; ok {
+			names = append(names, e.Name())
+		}
 	}
 	return names
 }

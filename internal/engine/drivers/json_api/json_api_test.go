@@ -138,3 +138,67 @@ func TestJSONAPIRateLimited(t *testing.T) {
 }
 
 var _ = time.Second
+
+func TestJSONAPIWikidataURLTemplateAndEntities(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"search": []interface{}{
+				map[string]interface{}{
+					"label":       "Go &amp; Friends&#39;s",
+					"id":          "Q37315170",
+					"description": "A <b>programming</b> language &#34;test&#34;",
+				},
+				map[string]interface{}{
+					"label":       "Already Full URL",
+					"id":          "https://www.wikidata.org/wiki/Q42",
+					"description": "Should not double-wrap",
+				},
+			},
+		})
+	}))
+	defer srv.Close()
+
+	cfg := drivers.Config{
+		Name:        "wikidata",
+		Driver:      "json_api",
+		ResultLimit: 10,
+		Timeout:     "5s",
+		Enabled:     true,
+		Settings: map[string]interface{}{
+			"endpoint":     srv.URL + "/w/api.php?search={query}",
+			"results_path": ".search",
+			"field_mapping": map[string]interface{}{
+				"title":   ".label",
+				"url":     ".id",
+				"snippet": ".description",
+			},
+			"url_template": "https://www.wikidata.org/wiki/%s",
+		},
+	}
+
+	d, err := New(cfg)
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+
+	results, err := d.Search(context.Background(), "go")
+	if err != nil {
+		t.Fatalf("Search: %v", err)
+	}
+	if len(results) != 2 {
+		t.Fatalf("expected 2 results, got %d", len(results))
+	}
+	if got, want := results[0].URL, "https://www.wikidata.org/wiki/Q37315170"; got != want {
+		t.Errorf("wikidata url = %q, want %q", got, want)
+	}
+	if got, want := results[0].Title, "Go & Friends's"; got != want {
+		t.Errorf("title = %q, want %q", got, want)
+	}
+	if got, want := results[0].Snippet, `A programming language "test"`; got != want {
+		t.Errorf("snippet = %q, want %q", got, want)
+	}
+	if got, want := results[1].URL, "https://www.wikidata.org/wiki/Q42"; got != want {
+		t.Errorf("full url = %q, want %q", got, want)
+	}
+}

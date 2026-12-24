@@ -133,3 +133,48 @@ func TestRSSAtomNoResults(t *testing.T) {
 		t.Fatal("expected ErrNoResults")
 	}
 }
+
+func TestRSSAtomStripsHTMLAndUnescapesEntities(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/atom+xml")
+		_, _ = w.Write([]byte(`<?xml version="1.0"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <entry>
+    <title>A &amp;amp; B&#39;s &lt;b&gt;Paper&lt;/b&gt;</title>
+    <link href="https://example.com/paper"/>
+    <summary>&lt;p&gt;It&amp;#39;s a &amp;#34;great&amp;#34; &amp;amp; fast method.&lt;/p&gt;</summary>
+  </entry>
+</feed>`))
+	}))
+	defer srv.Close()
+
+	cfg := drivers.Config{
+		Name:        "arxiv",
+		Driver:      "rss_atom",
+		ResultLimit: 10,
+		Timeout:     "5s",
+		Enabled:     true,
+		Settings: map[string]interface{}{
+			"feed_url": srv.URL + "/feed?q={query}",
+		},
+	}
+
+	d, err := New(cfg)
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+
+	results, err := d.Search(context.Background(), "paper")
+	if err != nil {
+		t.Fatalf("Search: %v", err)
+	}
+	if len(results) != 1 {
+		t.Fatalf("expected 1 result, got %d", len(results))
+	}
+	if got, want := results[0].Title, "A & B's Paper"; got != want {
+		t.Errorf("title = %q, want %q", got, want)
+	}
+	if got, want := results[0].Snippet, `It's a "great" & fast method.`; got != want {
+		t.Errorf("snippet = %q, want %q", got, want)
+	}
+}
