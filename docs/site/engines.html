@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Engines - SearUp</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<nav class="topnav">
+  <span class="brand">SearUp</span>
+  <a href="index.html">Home</a>
+  <a href="install.html">Install</a>
+  <a href="configuration.html">Configuration</a>
+  <a href="engines.html">Engines</a>
+  <a href="security.html">Security</a>
+  <a href="https://github.com/eskridd/SearUp">GitHub</a>
+  <a href="https://codeberg.org/vfz/SearUp">Codeberg</a>
+  <a href="https://tangled.org/rage.tngl.sh/SearUp">Tangled</a>
+</nav>
+<div class="layout">
+  <aside class="sidebar">
+    <h3>Contents</h3>
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="install.html">Installation</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="engines.html">Engines and Bangs</a></li>
+      <li><a href="security.html">Security and Mirroring</a></li>
+    </ul>
+  </aside>
+  <main class="content">
+    <h1>Engines and Bangs</h1>
+    <p>Engines are defined in config/engines.yaml. Each has a bang shortcut like !ddg. The /engines page shows runtime status, latency, and success/error counts. A 3-strike circuit breaker puts failing engines in cooldown.</p>
+    <h2>Categories</h2>
+    <p>general, images, videos, news, music, files, it, science, social_media, maps, dictionaries, books.</p>
+    <h2>Drivers</h2>
+    <p>json_api, html_css, rss_atom, mediawiki, opensearch.</p>
+  </main>
+</div>
+<footer>SearUp. MIT License.</footer>
+</body>
+</html>

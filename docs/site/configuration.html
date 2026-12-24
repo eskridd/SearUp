@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Configuration - SearUp</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<nav class="topnav">
+  <span class="brand">SearUp</span>
+  <a href="index.html">Home</a>
+  <a href="install.html">Install</a>
+  <a href="configuration.html">Configuration</a>
+  <a href="engines.html">Engines</a>
+  <a href="security.html">Security</a>
+  <a href="https://github.com/eskridd/SearUp">GitHub</a>
+  <a href="https://codeberg.org/vfz/SearUp">Codeberg</a>
+  <a href="https://tangled.org/rage.tngl.sh/SearUp">Tangled</a>
+</nav>
+<div class="layout">
+  <aside class="sidebar">
+    <h3>Contents</h3>
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="install.html">Installation</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="engines.html">Engines and Bangs</a></li>
+      <li><a href="security.html">Security and Mirroring</a></li>
+    </ul>
+  </aside>
+  <main class="content">
+    <h1>Configuration</h1>
+    <h2>CLI flags</h2>
+    <table>
+      <tr><th>Flag</th><th>Default</th><th>Description</th></tr>
+      <tr><td>-config</td><td>config/engines.yaml</td><td>Path to engine config YAML</td></tr>
+      <tr><td>-addr</td><td></td><td>Address to listen on</td></tr>
+      <tr><td>-trusted-proxies</td><td></td><td>Comma-separated trusted proxy IPs or CIDRs</td></tr>
+      <tr><td>-healthcheck</td><td>false</td><td>Check the listening port and exit</td></tr>
+      <tr><td>-version</td><td>false</td><td>Print version and exit</td></tr>
+    </table>
+    <h2>Environment variables</h2>
+    <table>
+      <tr><th>Variable</th><th>Description</th></tr>
+      <tr><td>SEARUP_PORT</td><td>Listen port</td></tr>
+      <tr><td>SEARUP_TIMEOUT</td><td>Overall query timeout</td></tr>
+      <tr><td>SEARUP_SECRET_KEY</td><td>Secret key</td></tr>
+      <tr><td>SEARUP_TRUSTED_PROXIES</td><td>Trusted proxy IPs or CIDRs</td></tr>
+    </table>
+    <h2>Drivers</h2>
+    <p>json_api, html_css, rss_atom, mediawiki, opensearch. See docs/configuration.md for full field reference.</p>
+  </main>
+</div>
+<footer>SearUp. MIT License.</footer>
+</body>
+</html>

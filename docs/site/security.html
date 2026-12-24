@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Security - SearUp</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<nav class="topnav">
+  <span class="brand">SearUp</span>
+  <a href="index.html">Home</a>
+  <a href="install.html">Install</a>
+  <a href="configuration.html">Configuration</a>
+  <a href="engines.html">Engines</a>
+  <a href="security.html">Security</a>
+  <a href="https://github.com/eskridd/SearUp">GitHub</a>
+  <a href="https://codeberg.org/vfz/SearUp">Codeberg</a>
+  <a href="https://tangled.org/rage.tngl.sh/SearUp">Tangled</a>
+</nav>
+<div class="layout">
+  <aside class="sidebar">
+    <h3>Contents</h3>
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="install.html">Installation</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="engines.html">Engines and Bangs</a></li>
+      <li><a href="security.html">Security and Mirroring</a></li>
+    </ul>
+  </aside>
+  <main class="content">
+    <h1>Security and Mirroring</h1>
+    <h2>Security headers</h2>
+    <p>X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Content-Security-Policy, Permissions-Policy.</p>
+    <h2>Rate limiting</h2>
+    <p>Per-IP, 60 requests per minute. Trusted proxy handling via SEARUP_TRUSTED_PROXIES.</p>
+    <h2>Disclosure</h2>
+    <p>Report privately via GitHub. See SECURITY.md.</p>
+    <h2>Mirrors</h2>
+    <p>Codeberg and Tangled are read-only mirrors. All issues and PRs go to GitHub.</p>
+    <ul>
+      <li><a href="https://codeberg.org/vfz/SearUp">Codeberg</a></li>
+      <li><a href="https://tangled.org/rage.tngl.sh/SearUp">Tangled</a></li>
+    </ul>
+  </main>
+</div>
+<footer>SearUp. MIT License.</footer>
+</body>
+</html>

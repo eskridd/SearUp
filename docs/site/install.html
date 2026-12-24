@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Install - SearUp</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<nav class="topnav">
+  <span class="brand">SearUp</span>
+  <a href="index.html">Home</a>
+  <a href="install.html">Install</a>
+  <a href="configuration.html">Configuration</a>
+  <a href="engines.html">Engines</a>
+  <a href="security.html">Security</a>
+  <a href="https://github.com/eskridd/SearUp">GitHub</a>
+  <a href="https://codeberg.org/vfz/SearUp">Codeberg</a>
+  <a href="https://tangled.org/rage.tngl.sh/SearUp">Tangled</a>
+</nav>
+<div class="layout">
+  <aside class="sidebar">
+    <h3>Contents</h3>
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="install.html">Installation</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="engines.html">Engines and Bangs</a></li>
+      <li><a href="security.html">Security and Mirroring</a></li>
+    </ul>
+  </aside>
+  <main class="content">
+    <h1>Installation</h1>
+    <h2>Prebuilt binary</h2>
+    <p>Download from <a href="https://github.com/eskridd/SearUp/releases">GitHub Releases</a>.</p>
+    <h2>Docker</h2>
+    <pre><code>docker run -p 8080:8080 ghcr.io/eskridd/searup:latest</code></pre>
+    <h2>From source</h2>
+    <p>Go 1.27 or newer is required.</p>
+    <pre><code>CGO_ENABLED=0 go build -o searup ./cmd/searup
+./searup</code></pre>
+    <h2>NixOS module</h2>
+    <p>Planned for a future release.</p>
+  </main>
+</div>
+<footer>SearUp. MIT License.</footer>
+</body>
+</html>

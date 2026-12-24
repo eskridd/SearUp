@@ -28,6 +28,7 @@ Read-only mirrors. All issues, pull requests, and discussions go to GitHub only.
 - Codeberg: https://codeberg.org/vfz/SearUp
 - Tangled: https://tangled.org/rage.tngl.sh/SearUp
 - Primary: https://github.com/eskridd/SearUp
+- Docs: https://eskridd.github.io/SearUp/
 
 ## Configuration
 
