@@ -12,19 +12,18 @@ Searup sends your query to multiple search engines and combines the results into
 
 Licensed under the [MIT License](LICENSE). Copyright (c) 2026 eskrid.
 
-Codeberg (https://codeberg.org/vfz/SearUp) and Tangled (https://tangled.org/rage.tngl.sh/SearUp) are read-only mirrors. All issues, pull requests and discussions go to GitHub (https://github.com/eskridd/SearUp) only.
+## Mirrors
+
+Read-only mirrors. All issues, pull requests, and discussions go to GitHub only.
+
+- Codeberg: https://codeberg.org/vfz/SearUp
+- Tangled: https://tangled.org/rage.tngl.sh/SearUp
+- Primary: https://github.com/eskridd/SearUp
 
 ## Configuration
 
 - `SEARUP_TRUSTED_PROXIES` - comma-separated trusted proxy IPs/CIDRs for X-Forwarded-For handling.
 - `/engines` - runtime engine status page.
-
-## Mirrors
-
-- Codeberg: https://codeberg.org/vfz/SearUp
-- Tangled: https://tangled.org/rage.tngl.sh/SearUp
-
-These are read-only mirrors. All issues, PRs, and discussions go to GitHub only.
 
 ## Install
 
@@ -54,13 +53,6 @@ docker compose up
 ```
 
 The engine configuration lives in `config/engines.yaml` and can be overridden with environment variables (`SEARUP_PORT`, `SEARUP_TIMEOUT`, `SEARUP_SECRET_KEY`). Open `http://localhost:8080` to search.
-
-## Hosting & Mirrors
-
-- **Primary:** GitHub, `https://github.com/eskridd/SearUp`. All issues, pull requests and discussions live here.
-- **Read-only mirrors:** Codeberg (`https://codeberg.org/vfz/SearUp`) and Tangled (`https://tangled.org/rage.tngl.sh`). They are maintained for redundancy and uptime if GitHub is unavailable.
-
-Issues, pull requests and discussions are not enabled on the mirrors. See [docs/mirroring.md](docs/mirroring.md) for how the mirrors are maintained.
 
 ## Contributing
 
