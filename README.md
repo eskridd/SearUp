@@ -1,5 +1,3 @@
-# Searup
-
 <p align="center">
   <img src="assets/magnifying_glass.svg" alt="SearUp magnifying glass" width="96" />
 </p>
