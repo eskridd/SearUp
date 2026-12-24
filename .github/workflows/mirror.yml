@@ -13,6 +13,8 @@ permissions:
 jobs:
   mirror:
     runs-on: ubuntu-latest
+    env:
+      TANGLED_KEY: ${{ secrets.TANGLED_SSH_KEY }}
     steps:
       - name: Checkout source with full history
         uses: actions/checkout@v4
@@ -20,10 +22,16 @@ jobs:
           fetch-depth: 0
 
       - name: Set up SSH agent for Tangled
-        if: ${{ secrets.TANGLED_SSH_KEY != '' }}
+        if: ${{ env.TANGLED_KEY != '' }}
         uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.TANGLED_SSH_KEY }}
+
+      - name: Trust Tangled host key
+        if: ${{ env.TANGLED_KEY != '' }}
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -t ed25519 tangled.org >> ~/.ssh/known_hosts 2>/dev/null || true
 
       - name: Add Codeberg remote
         run: |
@@ -33,7 +41,7 @@ jobs:
           CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
 
       - name: Add Tangled remote
-        if: ${{ secrets.TANGLED_SSH_KEY != '' }}
+        if: ${{ env.TANGLED_KEY != '' }}
         run: git remote add tangled rage.tngl.sh@tangled.org:did:plc:2peijnstvscg2apwouk766pm
 
       - name: Push branches and tags to Codeberg
@@ -41,6 +49,8 @@ jobs:
           git push --force --prune codeberg "refs/heads/*:refs/heads/*" "refs/tags/*:refs/tags/*"
 
       - name: Push branches and tags to Tangled
-        if: ${{ secrets.TANGLED_SSH_KEY != '' }}
+        if: ${{ env.TANGLED_KEY != '' }}
+        env:
+          GIT_SSH_COMMAND: ssh -o StrictHostKeyChecking=accept-new
         run: |
           git push --force --prune tangled "refs/heads/*:refs/heads/*" "refs/tags/*:refs/tags/*"
