@@ -47,11 +47,12 @@ jobs:
 
       - name: Push branches and tags to Codeberg
         run: |
-          git push --force --prune codeberg "refs/heads/*:refs/heads/*" "refs/tags/*:refs/tags/*"
+          git push --force codeberg "refs/heads/*:refs/heads/*" "refs/tags/*:refs/tags/*"
 
       - name: Push branches and tags to Tangled
         if: ${{ env.TANGLED_KEY != '' }}
         env:
           GIT_SSH_COMMAND: ssh -o StrictHostKeyChecking=accept-new
         run: |
-          git push --force --prune tangled "refs/heads/*:refs/heads/*" "refs/tags/*:refs/tags/*"
+          git push --force tangled "refs/heads/*:refs/heads/*" "refs/tags/*:refs/tags/*"
+
