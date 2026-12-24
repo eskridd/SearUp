@@ -1,6 +1,6 @@
 package server
-
 import (
+	"compress/gzip"
 	"embed"
 	"encoding/json"
 	"fmt"
@@ -58,7 +58,7 @@ func (s *Server) Routes() http.Handler {
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.FS(staticSub()))))
 	mux.HandleFunc("/", s.handleNotFound)
 
-	return s.logRequests(s.recoverer(s.securityHeaders(s.rateLimit(mux))))
+	return s.logRequests(s.recoverer(s.securityHeaders(s.rateLimit(s.gzip(mux)))))
 }
 
 type searchView struct {
@@ -275,6 +275,18 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		}
 		view.Error = "No results found for that query."
 		s.render(w, r, "results.html", view)
+		return
+	}
+
+	if r.URL.Query().Get("format") == "json" {
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"query": query,
+			"results": response.Results,
+			"failures": response.Failures,
+			"elapsed_ms": response.Elapsed.Milliseconds(),
+			"has_results": response.HasResults,
+		})
 		return
 	}
 
@@ -499,3 +511,34 @@ func fetchWikipediaExtract(title string) (string, string) {
 	}
 	return "", ""
 }
+
+
+
+func (s *Server) gzip(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
+			next.ServeHTTP(w, r)
+			return
+		}
+		gz, err := gzip.NewWriterLevel(w, gzip.BestSpeed)
+		if err != nil {
+			next.ServeHTTP(w, r)
+			return
+		}
+		defer gz.Close()
+		w.Header().Set("Content-Encoding", "gzip")
+		w.Header().Add("Vary", "Accept-Encoding")
+		gzw := &gzipResponseWriter{ResponseWriter: w, Writer: gz}
+		next.ServeHTTP(gzw, r)
+	})
+}
+
+type gzipResponseWriter struct {
+	http.ResponseWriter
+	Writer *gzip.Writer
+}
+
+func (g *gzipResponseWriter) Write(b []byte) (int, error) {
+	return g.Writer.Write(b)
+}
+
