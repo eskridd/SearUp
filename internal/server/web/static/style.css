@@ -62,9 +62,19 @@ a:hover {
 .site-header {
   background: var(--bg);
   border-bottom: 2px solid var(--accent);
-  position: sticky;
-  top: 0;
-  z-index: 100;
+  text-align: center;
+  padding: 0.75rem 1rem;
+}
+
+.site-header .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--accent);
+  text-decoration: none;
 }
 
 .header-inner {
@@ -547,3 +557,5 @@ a:hover {
 .hero .category-chips {
   justify-content: center;
 }
+
+
