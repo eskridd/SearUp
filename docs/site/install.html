@@ -1,49 +1,86 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Install - SearUp</title>
-<link rel="stylesheet" href="style.css" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Installation — SearUp</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<nav class="topbar">
-  <span class="brand">SearUp</span>
-  <a href="index.html">Home</a>
-  <a href="install.html">Install</a>
-  <a href="configuration.html">Configuration</a>
-  <a href="engines.html">Engines</a>
-  <a href="security.html">Security</a>
-  <a href="https://github.com/eskridd/SearUp">GitHub</a>
-  <a href="https://codeberg.org/vfz/SearUp">Codeberg</a>
-  <a href="https://tangled.org/rage.tngl.sh/SearUp">Tangled</a>
-</nav>
-<div class="layout">
-  <aside class="sidebar">
-    <h3>Contents</h3>
-    <ul>
-      <li><a href="index.html">Overview</a></li>
-      <li><a href="install.html">Installation</a></li>
-      <li><a href="configuration.html">Configuration</a></li>
-      <li><a href="engines.html">Engines and Bangs</a></li>
-      <li><a href="security.html">Security and Mirroring</a></li>
-    </ul>
-  </aside>
-  <main class="content">
-    <h1>Installation</h1>
-    <h2>Prebuilt binary</h2>
-    <p>Download from <a href="https://github.com/eskridd/SearUp/releases">GitHub Releases</a>.</p>
-    <h2>Docker</h2>
-    <pre><code>docker run -p 8080:8080 ghcr.io/eskridd/searup:latest</code></pre>
-    <h2>From source</h2>
-    <p>Go 1.27 or newer is required.</p>
-    <pre><code>CGO_ENABLED=0 go build -o searup ./cmd/searup
-./searup</code></pre>
-    <h2>NixOS module</h2>
-    <p>Planned for a future release.</p>
-  </main>
-</div>
-<footer>SearUp. MIT License.</footer>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">SearUp</a>
+      <div class="topbar-links">
+        <a href="index.html">Overview</a>
+        <a class="active" href="install.html">Install</a>
+        <a href="configuration.html">Configuration</a>
+        <a href="engines.html">Engines</a>
+        <a href="security.html">Security</a>
+      </div>
+      <div class="topbar-ext">
+        <a href="https://github.com/eskridd/SearUp">GitHub</a>
+        <a href="https://codeberg.org/vfz/SearUp">Codeberg</a>
+        <a href="https://tangled.org/rage.tngl.sh/SearUp">Tangled</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>Getting Started</h3>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a class="active" href="install.html">Installation</a></li>
+      </ul>
+      <h3>Reference</h3>
+      <ul>
+        <li><a href="configuration.html">Configuration</a></li>
+        <li><a href="engines.html">Engines &amp; Bangs</a></li>
+        <li><a href="security.html">Security &amp; CSP</a></li>
+      </ul>
+    </aside>
+
+    <main class="content">
+      <h1>Installation</h1>
+      <p>SearUp ships as a single static Go binary with embedded HTML templates and static assets. Choose any method below.</p>
+
+      <h2>Prebuilt binary</h2>
+      <p>Download archives for Linux (<code>amd64</code>, <code>arm64</code>), macOS (<code>amd64</code>, <code>arm64</code>), and Windows (<code>amd64</code>) from <a href="https://github.com/eskridd/SearUp/releases">GitHub Releases</a>. Verify downloads using <code>checksums.txt</code> (SHA-256).</p>
+
+      <h2>Docker</h2>
+      <pre><code>docker run -d --name searup -p 8080:8080 ghcr.io/eskridd/searup:latest</code></pre>
+      <p>Multi-architecture images are published to GHCR for <code>linux/amd64</code> and <code>linux/arm64</code> on every push to <code>main</code> and every version tag.</p>
+
+      <h2>Docker Compose</h2>
+      <pre><code>services:
+  searup:
+    image: ghcr.io/eskridd/searup:latest
+    ports:
+      - "8080:8080"
+    environment:
+      - SEARUP_PORT=8080
+      - SEARUP_TIMEOUT=8s
+    restart: unless-stopped</code></pre>
+
+      <h2>From source</h2>
+      <p>Requires <strong>Go 1.27 or newer</strong> (see <code>go.mod</code>).</p>
+      <pre><code>git clone https://github.com/eskridd/SearUp.git
+cd SearUp
+CGO_ENABLED=0 go build -o searup ./cmd/searup
+./searup -config config/engines.yaml -addr 127.0.0.1:8080</code></pre>
+
+      <h2>Health check</h2>
+      <p>Verify the running instance via <code>GET /healthz</code>:</p>
+      <pre><code>curl http://localhost:8080/healthz
+# {"status":"ok"}</code></pre>
+    </main>
+  </div>
+
+  <footer>
+    SearUp &middot; MIT License &middot;
+    <a href="https://github.com/eskridd/SearUp">GitHub</a> &middot;
+    <a href="https://codeberg.org/vfz/SearUp">Codeberg</a> &middot;
+    <a href="https://tangled.org/rage.tngl.sh/SearUp">Tangled</a>
+  </footer>
 </body>
 </html>
-

@@ -1,58 +1,112 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Configuration - SearUp</title>
-<link rel="stylesheet" href="style.css" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuration — SearUp</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<nav class="topbar">
-  <span class="brand">SearUp</span>
-  <a href="index.html">Home</a>
-  <a href="install.html">Install</a>
-  <a href="configuration.html">Configuration</a>
-  <a href="engines.html">Engines</a>
-  <a href="security.html">Security</a>
-  <a href="https://github.com/eskridd/SearUp">GitHub</a>
-  <a href="https://codeberg.org/vfz/SearUp">Codeberg</a>
-  <a href="https://tangled.org/rage.tngl.sh/SearUp">Tangled</a>
-</nav>
-<div class="layout">
-  <aside class="sidebar">
-    <h3>Contents</h3>
-    <ul>
-      <li><a href="index.html">Overview</a></li>
-      <li><a href="install.html">Installation</a></li>
-      <li><a href="configuration.html">Configuration</a></li>
-      <li><a href="engines.html">Engines and Bangs</a></li>
-      <li><a href="security.html">Security and Mirroring</a></li>
-    </ul>
-  </aside>
-  <main class="content">
-    <h1>Configuration</h1>
-    <h2>CLI flags</h2>
-    <table>
-      <tr><th>Flag</th><th>Default</th><th>Description</th></tr>
-      <tr><td>-config</td><td>config/engines.yaml</td><td>Path to engine config YAML</td></tr>
-      <tr><td>-addr</td><td></td><td>Address to listen on</td></tr>
-      <tr><td>-trusted-proxies</td><td></td><td>Comma-separated trusted proxy IPs or CIDRs</td></tr>
-      <tr><td>-healthcheck</td><td>false</td><td>Check the listening port and exit</td></tr>
-      <tr><td>-version</td><td>false</td><td>Print version and exit</td></tr>
-    </table>
-    <h2>Environment variables</h2>
-    <table>
-      <tr><th>Variable</th><th>Description</th></tr>
-      <tr><td>SEARUP_PORT</td><td>Listen port</td></tr>
-      <tr><td>SEARUP_TIMEOUT</td><td>Overall query timeout</td></tr>
-      <tr><td>SEARUP_SECRET_KEY</td><td>Secret key</td></tr>
-      <tr><td>SEARUP_TRUSTED_PROXIES</td><td>Trusted proxy IPs or CIDRs</td></tr>
-    </table>
-    <h2>Drivers</h2>
-    <p>json_api, html_css, rss_atom, mediawiki, opensearch. See docs/configuration.md for full field reference.</p>
-  </main>
-</div>
-<footer>SearUp. MIT License.</footer>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">SearUp</a>
+      <div class="topbar-links">
+        <a href="index.html">Overview</a>
+        <a href="install.html">Install</a>
+        <a class="active" href="configuration.html">Configuration</a>
+        <a href="engines.html">Engines</a>
+        <a href="security.html">Security</a>
+      </div>
+      <div class="topbar-ext">
+        <a href="https://github.com/eskridd/SearUp">GitHub</a>
+        <a href="https://codeberg.org/vfz/SearUp">Codeberg</a>
+        <a href="https://tangled.org/rage.tngl.sh/SearUp">Tangled</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>Getting Started</h3>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="install.html">Installation</a></li>
+      </ul>
+      <h3>Reference</h3>
+      <ul>
+        <li><a class="active" href="configuration.html">Configuration</a></li>
+        <li><a href="engines.html">Engines &amp; Bangs</a></li>
+        <li><a href="security.html">Security &amp; CSP</a></li>
+      </ul>
+    </aside>
+
+    <main class="content">
+      <h1>Configuration</h1>
+      <p>SearUp has no database or admin panel. Configure engines in <code>config/engines.yaml</code>, then override runtime behavior with environment variables or CLI flags.</p>
+
+      <h2>CLI flags</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Flag</th><th>Default</th><th>Description</th></tr>
+          <tr><td><code>-config</code></td><td><code>config/engines.yaml</code></td><td>Path to the engine configuration YAML file</td></tr>
+          <tr><td><code>-addr</code></td><td><code>:&lt;port&gt;</code></td><td>Bind address (e.g. <code>127.0.0.1:8080</code> or <code>0.0.0.0:9099</code>)</td></tr>
+          <tr><td><code>-trusted-proxies</code></td><td><em>empty</em></td><td>Comma-separated trusted proxy IPs or CIDRs</td></tr>
+          <tr><td><code>-healthcheck</code></td><td><code>false</code></td><td>Check the local listening port and exit</td></tr>
+          <tr><td><code>-version</code></td><td><code>false</code></td><td>Print the binary version and exit</td></tr>
+        </table>
+      </div>
+
+      <h2>Environment variables</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Variable</th><th>Default</th><th>Description</th></tr>
+          <tr><td><code>SEARUP_PORT</code></td><td><code>8080</code></td><td>Overrides the listen port</td></tr>
+          <tr><td><code>SEARUP_TIMEOUT</code></td><td><code>8s</code></td><td>Overall query timeout duration</td></tr>
+          <tr><td><code>SEARUP_SECRET_KEY</code></td><td><em>empty</em></td><td>Optional secret key</td></tr>
+          <tr><td><code>SEARUP_TRUSTED_PROXIES</code></td><td><em>empty</em></td><td>Trusted proxy IPs/CIDRs for <code>X-Forwarded-For</code> / <code>X-Real-IP</code></td></tr>
+        </table>
+      </div>
+
+      <h2>Engine YAML schema</h2>
+      <pre><code>- name: "wikidata"
+  driver: "json_api"
+  category: "general"
+  bang: "!wd"
+  base_url: "https://www.wikidata.org/"
+  query_param: "search"
+  timeout: "5s"
+  result_limit: 20
+  weight: 0.7
+  enabled: true
+  settings:
+    endpoint: "https://www.wikidata.org/w/api.php?action=wbsearchentities&amp;search={query}&amp;language=en&amp;format=json&amp;limit={limit}"
+    results_path: ".search"
+    field_mapping:
+      title: ".label"
+      url: ".id"
+      snippet: ".description"
+      thumbnail: ""
+    url_template: "https://www.wikidata.org/wiki/%s"</code></pre>
+
+      <h2>Drivers</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Driver</th><th>Purpose</th><th>Key settings</th></tr>
+          <tr><td><code>json_api</code></td><td>JSON search APIs</td><td><code>endpoint</code>, <code>results_path</code>, <code>field_mapping</code>, <code>url_template</code>, <code>headers</code></td></tr>
+          <tr><td><code>html_css</code></td><td>HTML scraping with CSS selectors</td><td><code>search_url</code>, <code>selectors</code>, <code>url_attribute</code></td></tr>
+          <tr><td><code>rss_atom</code></td><td>RSS / Atom XML feeds</td><td><code>feed_url</code></td></tr>
+          <tr><td><code>mediawiki</code></td><td>MediaWiki search API</td><td><code>api_url</code>, <code>search_limit</code></td></tr>
+          <tr><td><code>opensearch</code></td><td>OpenSearch JSON / XML</td><td><code>endpoint</code>, <code>format</code></td></tr>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    SearUp &middot; MIT License &middot;
+    <a href="https://github.com/eskridd/SearUp">GitHub</a> &middot;
+    <a href="https://codeberg.org/vfz/SearUp">Codeberg</a> &middot;
+    <a href="https://tangled.org/rage.tngl.sh/SearUp">Tangled</a>
+  </footer>
 </body>
 </html>
-

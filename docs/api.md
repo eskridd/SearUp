@@ -1,73 +1,69 @@
-# API reference
+# API Reference
 
-SearUp exposes a minimal HTTP API. All responses are HTML or JSON.
+SearUp exposes a small set of HTTP endpoints serving HTML or JSON.
 
 ## Endpoints
 
-### GET /
+### `GET /`
 
-Homepage. Renders the search form and category chips.
+Homepage with the search bar, enabled-engine picker, and category chips.
 
-### GET /search
+### `GET /search`
 
-Perform a search.
+Run a metasearch query.
 
-Query parameters:
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `q` | string | Yes | Search query (max 500 bytes). Prefix with `!bang` (e.g. `!w golang`) to query a single engine. Empty queries redirect (`303`) to `/`. |
+| `categories` | string | No | Comma-separated categories (e.g. `images`, `it`, `science`, `dictionaries`, `books`, `music`, `social_media`). When omitted, searches `general` engines. |
+| `format` | string | No | Set to `json` for JSON results instead of HTML. |
 
-| Param | Type | Description |
-| --- | --- | --- |
-| q | string | Search query (required) |
-| categories | string | Comma-separated categories (general, images, videos, news, music, files, it, science, social_media, maps, dictionaries, books) |
-| bang | string | Bang shortcut (e.g. !ddg). Usually embedded in q. |
+Examples:
 
-Response: HTML results page.
+```sh
+curl "http://localhost:8080/search?q=golang+concurrency"
+curl "http://localhost:8080/search?q=golang&categories=it"
+curl "http://localhost:8080/search?q=golang&format=json"
+```
 
-Example:
+JSON response shape (`format=json`):
 
-    curl "http://localhost:8080/search?q=golang+concurrency"
-
-    curl "http://localhost:8080/search?q=golang&categories=it"
-
-### GET /engines
-
-Engine status page. Shows name, bang, category, driver, status, average latency, success/error counts.
-
-Query parameters:
-
-| Param | Type | Description |
-| --- | --- | --- |
-| format | string | Set to "json" for machine-readable output |
-
-Example:
-
-    curl "http://localhost:8080/engines?format=json"
-
-### GET /healthz
-
-Health check. Returns {"status":"ok"}.
-
-### GET /static/*
-
-Static assets (CSS, SVG). Served from embedded filesystem.
-
-### GET /favicon.svg
-
-Favicon.
-
-## JSON response format (engines endpoint)
-
+```json
+{
+  "query": "golang",
+  "results": [
     {
-      "engines": [
-        {
-          "name": "duckduckgo",
-          "bang": "!ddg",
-          "category": "general",
-          "driver": "html_css",
-          "enabled": true,
-          "avg_latency_ms": 420,
-          "success_count": 100,
-          "error_count": 2
-        }
-      ]
+      "Title": "The Go Programming Language",
+      "URL": "https://go.dev/",
+      "Snippet": "Go is an open source programming language...",
+      "Engine": "duckduckgo",
+      "Score": 0,
+      "Thumbnail": ""
     }
-EOF
+  ],
+  "failures": [],
+  "elapsed_ms": 420,
+  "has_results": true
+}
+```
+
+### `GET /engines`
+
+HTML directory of all configured engines (name, bang, category, driver, enabled/disabled status).
+
+- Pass `?format=json` to receive a summary count:
+  ```json
+  {"engines": 20}
+  ```
+
+### `GET /healthz`
+
+Returns `200 OK` with:
+
+```json
+{"status":"ok"}
+```
+
+### `GET /static/*` and `GET /favicon.svg`
+
+Embedded static assets (`style.css`, `theme.js`, `logo.svg`, `favicon.svg`).

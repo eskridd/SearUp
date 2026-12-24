@@ -102,7 +102,7 @@ func rawFieldFromMap(data map[string]interface{}, path string) string {
 	case string:
 		return v
 	case float64:
-		return fmt.Sprintf("%v", v)
+		return strconv.FormatFloat(v, 'f', -1, 64)
 	case nil:
 		return ""
 	default:

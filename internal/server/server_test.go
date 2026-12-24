@@ -251,6 +251,9 @@ func TestStrictCSPAndNoInlineScripts(t *testing.T) {
 			if !strings.Contains(csp, "script-src 'self'") {
 				t.Errorf("CSP missing script-src 'self': %q", csp)
 			}
+			if !strings.Contains(csp, "img-src 'self' data: https:") {
+				t.Errorf("CSP missing img-src https: for external thumbnails: %q", csp)
+			}
 			for _, part := range strings.Split(csp, ";") {
 				part = strings.TrimSpace(part)
 				if strings.HasPrefix(part, "script-src") && strings.Contains(part, "'unsafe-inline'") {

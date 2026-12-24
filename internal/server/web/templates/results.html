@@ -45,7 +45,7 @@
         <div class="image-grid">
           {{range .Results}}
           <div class="image-card">
-            {{if .Thumbnail}}<a href="{{.URL}}" rel="noopener noreferrer" class="image-link"><img src="{{.Thumbnail}}" alt="{{.Title}}" loading="lazy" class="image-thumb"></a>{{else}}<a href="{{.URL}}" rel="noopener noreferrer" class="image-link"><img src="{{.URL}}" alt="{{.Title}}" loading="lazy" class="image-thumb"></a>{{end}}
+            {{if .Thumbnail}}<a href="{{.URL}}" rel="noopener noreferrer" class="image-link"><img src="{{.Thumbnail}}" alt="{{.Title}}" loading="lazy" referrerpolicy="no-referrer" class="image-thumb"></a>{{end}}
             <a href="{{.URL}}" rel="noopener noreferrer" class="image-title">{{.Title}}</a>
             <p class="image-source">{{.Engine}}</p>
           </div>
@@ -68,7 +68,7 @@
       {{if .InfoboxTitle}}
       <aside class="infobox">
         <div class="infobox-header">{{.InfoboxTitle}}</div>
-        {{if .InfoboxThumbnail}}<img src="{{.InfoboxThumbnail}}" alt="{{.InfoboxTitle}}" class="infobox-thumb" loading="lazy">{{end}}
+        {{if .InfoboxThumbnail}}<img src="{{.InfoboxThumbnail}}" alt="{{.InfoboxTitle}}" class="infobox-thumb" loading="lazy" referrerpolicy="no-referrer">{{end}}
         <p class="infobox-extract">{{.InfoboxExtract}}</p>
         {{if .InfoboxURL}}<a href="{{.InfoboxURL}}" class="infobox-link" rel="noopener noreferrer">Read on {{.InfoboxEngine}}</a>{{end}}
       </aside>

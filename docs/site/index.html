@@ -1,60 +1,98 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>SearUp - Self-hosted metasearch engine</title>
-<link rel="stylesheet" href="style.css" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SearUp — Self-hosted metasearch engine</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<nav class="topbar">
-  <span class="brand">SearUp</span>
-  <a href="index.html">Home</a>
-  <a href="install.html">Install</a>
-  <a href="configuration.html">Configuration</a>
-  <a href="engines.html">Engines</a>
-  <a href="security.html">Security</a>
-  <a href="https://github.com/eskridd/SearUp">GitHub</a>
-  <a href="https://codeberg.org/vfz/SearUp">Codeberg</a>
-  <a href="https://tangled.org/rage.tngl.sh/SearUp">Tangled</a>
-</nav>
-<div class="layout">
-  <aside class="sidebar">
-    <h3>Getting Started</h3>
-    <ul>
-      <li><a href="index.html">Overview</a></li>
-      <li><a href="install.html">Installation</a></li>
-    </ul>
-    <h3>Reference</h3>
-    <ul>
-      <li><a href="configuration.html">Configuration</a></li>
-      <li><a href="engines.html">Engines and Bangs</a></li>
-      <li><a href="security.html">Security</a></li>
-    </ul>
-  </aside>
-  <main class="content">
-    <h1>SearUp</h1>
-    <p>SearUp is a privacy-respecting, self-hosted metasearch engine. It sends your query to multiple search engines and combines the results into one page. It runs on your own hardware, keeps no search history, and requires no account.</p>
-    <div class="callout"><strong>No AI.</strong> SearUp does not use, integrate, or ship any AI features, LLM summaries, or AI-generated code. Pure web results, zero tracking, zero ads, no AI.</div>
-    <h2>Key features</h2>
-    <ul>
-      <li>Concurrent fan-out to 19+ engines with soft deadlines and a circuit breaker.</li>
-      <li>Five generic drivers: json_api, html_css, rss_atom, mediawiki, opensearch.</li>
-      <li>Bang shortcuts like !ddg, !w, !hn, !arch, !gentoo.</li>
-      <li>In-memory TTL cache for repeat queries.</li>
-      <li>Minimal zero-JavaScript HTML UI with dark and light mode.</li>
-      <li>Single static Go binary, scratch Docker image.</li>
-      <li>Linux wiki integration: Arch, Gentoo, NixOS.</li>
-    </ul>
-    <h2>Quick start</h2>
-    <pre><code>docker run -p 8080:8080 ghcr.io/eskridd/searup:latest</code></pre>
-    <p>Or build from source:</p>
-    <pre><code>CGO_ENABLED=0 go build -o searup ./cmd/searup
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">SearUp</a>
+      <div class="topbar-links">
+        <a class="active" href="index.html">Overview</a>
+        <a href="install.html">Install</a>
+        <a href="configuration.html">Configuration</a>
+        <a href="engines.html">Engines</a>
+        <a href="security.html">Security</a>
+      </div>
+      <div class="topbar-ext">
+        <a href="https://github.com/eskridd/SearUp">GitHub</a>
+        <a href="https://codeberg.org/vfz/SearUp">Codeberg</a>
+        <a href="https://tangled.org/rage.tngl.sh/SearUp">Tangled</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>Getting Started</h3>
+      <ul>
+        <li><a class="active" href="index.html">Overview</a></li>
+        <li><a href="install.html">Installation</a></li>
+      </ul>
+      <h3>Reference</h3>
+      <ul>
+        <li><a href="configuration.html">Configuration</a></li>
+        <li><a href="engines.html">Engines &amp; Bangs</a></li>
+        <li><a href="security.html">Security &amp; CSP</a></li>
+      </ul>
+    </aside>
+
+    <main class="content">
+      <h1>SearUp</h1>
+      <p>SearUp is a privacy-respecting, self-hosted metasearch engine written in Go. It fans out queries to multiple upstream engines concurrently, cleans tracking redirects and HTML entities, deduplicates and ranks results, and serves a fast web UI with no database and no accounts.</p>
+
+      <div class="callout">
+        <strong>Strict privacy &amp; security:</strong> Zero search history, no third-party scripts, strict <code>script-src 'self'</code> Content Security Policy, and <code>referrerpolicy="no-referrer"</code> on external thumbnails.
+      </div>
+
+      <h2>Quick start</h2>
+      <pre><code>docker run -p 8080:8080 ghcr.io/eskridd/searup:latest</code></pre>
+      <p>Or build from source with Go 1.27+:</p>
+      <pre><code>CGO_ENABLED=0 go build -o searup ./cmd/searup
 ./searup</code></pre>
-    <h2>Links</h2>
-    <p><a href="install.html">Install</a> | <a href="configuration.html">Configure</a> | <a href="engines.html">Engines</a> | <a href="security.html">Security</a> | <a href="https://github.com/eskridd/SearUp">GitHub</a></p>
-  </main>
-</div>
-<footer>SearUp. MIT License. <a href="https://github.com/eskridd/SearUp">GitHub</a> | <a href="https://codeberg.org/vfz/SearUp">Codeberg</a> | <a href="https://tangled.org/rage.tngl.sh/SearUp">Tangled</a></footer>
+      <p>Open <code>http://localhost:8080</code> to search, or <code>http://localhost:8080/engines</code> to view configured engines.</p>
+
+      <h2>Key capabilities</h2>
+      <ul>
+        <li><strong>Concurrent fan-out:</strong> Queries enabled engines in parallel with a <code>1.5s</code> soft deadline, <code>4s</code> hard deadline, and per-engine timeouts.</li>
+        <li><strong>17 enabled engines</strong> (plus 3 opt-in disabled engines) across web, images, science, IT, dictionaries, books, music, and social media.</li>
+        <li><strong>Five generic drivers:</strong> <code>json_api</code>, <code>html_css</code>, <code>rss_atom</code>, <code>mediawiki</code>, and <code>opensearch</code>.</li>
+        <li><strong>Clean results:</strong> Unwraps DuckDuckGo <code>uddg</code> redirects, expands Wikidata Q-IDs, strips HTML tags, unescapes entities, deduplicates URLs, and truncates snippets safely on a word boundary (~220 runes).</li>
+        <li><strong>Wikipedia infoboxes:</strong> Displays intro summaries and thumbnails for matching Wikipedia/Wikidata results.</li>
+        <li><strong>In-memory TTL cache:</strong> 5-minute TTL, up to 500 entries keyed by query, category, and bang.</li>
+        <li><strong>Theme switcher:</strong> Light, dark, and auto (system preference) modes via <code>/static/theme.js</code>.</li>
+      </ul>
+
+      <h2>Explore the docs</h2>
+      <div class="card-grid">
+        <a class="card" href="install.html">
+          <strong>Installation</strong>
+          <span>Prebuilt binaries, Docker, Docker Compose, and building from source.</span>
+        </a>
+        <a class="card" href="configuration.html">
+          <strong>Configuration</strong>
+          <span>CLI flags, environment variables, YAML fields, and driver settings.</span>
+        </a>
+        <a class="card" href="engines.html">
+          <strong>Engines &amp; Bangs</strong>
+          <span>Full catalog of enabled and disabled engines, shortcuts, and limits.</span>
+        </a>
+        <a class="card" href="security.html">
+          <strong>Security &amp; CSP</strong>
+          <span>HTTP security headers, rate limiting, trusted proxies, and mirrors.</span>
+        </a>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    SearUp &middot; MIT License &middot;
+    <a href="https://github.com/eskridd/SearUp">GitHub</a> &middot;
+    <a href="https://codeberg.org/vfz/SearUp">Codeberg</a> &middot;
+    <a href="https://tangled.org/rage.tngl.sh/SearUp">Tangled</a>
+  </footer>
 </body>
 </html>

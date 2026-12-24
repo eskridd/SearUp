@@ -2,36 +2,45 @@
 
 ## Security headers
 
-Every response includes:
+Every HTTP response includes:
 
 - `X-Content-Type-Options: nosniff`
 - `X-Frame-Options: DENY`
-- `Referrer-Policy: no-referrer`
-- `Content-Security-Policy: default-src 'self'`
+- `Referrer-Policy: strict-origin-when-cross-origin`
+- `Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'`
+- `Permissions-Policy: geolocation=(), microphone=(), camera=()`
+
+### Script & image policy
+
+- **`script-src 'self'`:** Inline `<script>` blocks and inline event handlers (such as `onclick="..."`) are strictly disallowed. Theme switching and snippet highlighting live in `/static/theme.js`.
+- **`img-src 'self' data: https:`:** Allows external HTTPS image thumbnails (e.g. Openverse results and Wikipedia infobox thumbnails) while blocking insecure HTTP image loads. External `<img>` elements set `referrerpolicy="no-referrer"` so the user's search query URL is not leaked to image hosts.
+- **Safe snippet highlighting:** Query matches are highlighted with `document.createTextNode` and `<mark>` elements rather than `innerHTML`.
 
 ## Rate limiting
 
-A per-IP rate limiter protects the search endpoint. Exceeding the limit returns HTTP 429.
+A per-IP rate limiter allows **60 requests per minute** per client IP. Exceeding the limit returns HTTP `429 Too Many Requests`.
 
 ## Trusted proxies
 
-By default, SearUp uses the direct connection IP. If you run behind a reverse proxy, set `SEARUP_TRUSTED_PROXIES` to a comma-separated list of proxy IPs or CIDRs. Only requests from those proxies honor `X-Forwarded-For` and `X-Real-IP`.
+By default, SearUp uses the direct TCP remote address as the client IP. When running behind a reverse proxy (nginx, Caddy, Traefik), set `SEARUP_TRUSTED_PROXIES` to a comma-separated list of proxy IPs or CIDRs:
 
-    SEARUP_TRUSTED_PROXIES=127.0.0.1,10.0.0.0/8 ./searup
+```sh
+SEARUP_TRUSTED_PROXIES=127.0.0.1,10.0.0.0/8 ./searup
+```
 
-Or via CLI flag:
+Or pass the CLI flag:
 
-    ./searup -trusted-proxies "127.0.0.1,10.0.0.0/8"
+```sh
+./searup -trusted-proxies "127.0.0.1,10.0.0.0/8"
+```
 
-## Secrets
+`X-Forwarded-For` and `X-Real-IP` are honored only when the immediate peer matches a trusted proxy.
 
-- `SEARUP_SECRET_KEY` sets an optional secret key for session signing. Leave empty if unused.
-- API keys for engines are read from environment variables named in `api_key_env`. They are never logged.
+## Secrets & API keys
 
-## Best practices for self-hosting
+- `SEARUP_SECRET_KEY` is an optional secret key read from config or environment.
+- Engine API keys are read from the environment variable named in each engine's `api_key_env` field and are never logged.
 
-- Run behind a reverse proxy (nginx, Caddy, Traefik) with TLS.
-- Set `SEARUP_TRUSTED_PROXIES` to your proxy's IP.
-- Keep the binary updated via GitHub Releases or Dependabot.
-- Review `config/engines.yaml` before enabling disabled engines, as some may require API keys or have rate limits.
-EOF
+## Disclosure
+
+Report vulnerabilities privately via GitHub Security Advisories. See `SECURITY.md` in the repository root.

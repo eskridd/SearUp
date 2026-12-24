@@ -1,44 +1,84 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Engines - SearUp</title>
-<link rel="stylesheet" href="style.css" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engines &amp; Bangs — SearUp</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<nav class="topbar">
-  <span class="brand">SearUp</span>
-  <a href="index.html">Home</a>
-  <a href="install.html">Install</a>
-  <a href="configuration.html">Configuration</a>
-  <a href="engines.html">Engines</a>
-  <a href="security.html">Security</a>
-  <a href="https://github.com/eskridd/SearUp">GitHub</a>
-  <a href="https://codeberg.org/vfz/SearUp">Codeberg</a>
-  <a href="https://tangled.org/rage.tngl.sh/SearUp">Tangled</a>
-</nav>
-<div class="layout">
-  <aside class="sidebar">
-    <h3>Contents</h3>
-    <ul>
-      <li><a href="index.html">Overview</a></li>
-      <li><a href="install.html">Installation</a></li>
-      <li><a href="configuration.html">Configuration</a></li>
-      <li><a href="engines.html">Engines and Bangs</a></li>
-      <li><a href="security.html">Security and Mirroring</a></li>
-    </ul>
-  </aside>
-  <main class="content">
-    <h1>Engines and Bangs</h1>
-    <p>Engines are defined in config/engines.yaml. Each has a bang shortcut like !ddg. The /engines page shows runtime status, latency, and success/error counts. A 3-strike circuit breaker puts failing engines in cooldown.</p>
-    <h2>Categories</h2>
-    <p>general, images, videos, news, music, files, it, science, social_media, maps, dictionaries, books.</p>
-    <h2>Drivers</h2>
-    <p>json_api, html_css, rss_atom, mediawiki, opensearch.</p>
-  </main>
-</div>
-<footer>SearUp. MIT License.</footer>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">SearUp</a>
+      <div class="topbar-links">
+        <a href="index.html">Overview</a>
+        <a href="install.html">Install</a>
+        <a href="configuration.html">Configuration</a>
+        <a class="active" href="engines.html">Engines</a>
+        <a href="security.html">Security</a>
+      </div>
+      <div class="topbar-ext">
+        <a href="https://github.com/eskridd/SearUp">GitHub</a>
+        <a href="https://codeberg.org/vfz/SearUp">Codeberg</a>
+        <a href="https://tangled.org/rage.tngl.sh/SearUp">Tangled</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>Getting Started</h3>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="install.html">Installation</a></li>
+      </ul>
+      <h3>Reference</h3>
+      <ul>
+        <li><a class="active" href="configuration.html">Configuration</a></li>
+        <li><a href="engines.html">Engines &amp; Bangs</a></li>
+        <li><a href="security.html">Security &amp; CSP</a></li>
+      </ul>
+    </aside>
+
+    <main class="content">
+      <h1>Engines &amp; Bangs</h1>
+      <p>Prefix any query with a bang shortcut (for example <code>!w golang</code> or <code>!arch pipewire</code>) to query a single engine directly. Default searches without a category query the enabled <code>general</code> engines. View live status at <code>/engines</code>.</p>
+
+      <div class="table-wrap">
+        <table>
+          <tr><th>Engine</th><th>Bang</th><th>Category</th><th>Driver</th><th>Limit</th><th>Status</th></tr>
+          <tr><td>duckduckgo</td><td><code>!ddg</code></td><td>general</td><td><code>html_css</code></td><td>20</td><td><span class="badge badge-on">enabled</span></td></tr>
+          <tr><td>wikipedia</td><td><code>!w</code></td><td>general</td><td><code>mediawiki</code></td><td>20</td><td><span class="badge badge-on">enabled</span></td></tr>
+          <tr><td>wikidata</td><td><code>!wd</code></td><td>general</td><td><code>json_api</code></td><td>20</td><td><span class="badge badge-on">enabled</span></td></tr>
+          <tr><td>hackernews</td><td><code>!hn</code></td><td>social_media</td><td><code>json_api</code></td><td>10</td><td><span class="badge badge-on">enabled</span></td></tr>
+          <tr><td>stackoverflow</td><td><code>!so</code></td><td>it</td><td><code>json_api</code></td><td>10</td><td><span class="badge badge-on">enabled</span></td></tr>
+          <tr><td>wiktionary</td><td><code>!wikt</code></td><td>dictionaries</td><td><code>mediawiki</code></td><td>10</td><td><span class="badge badge-on">enabled</span></td></tr>
+          <tr><td>arxiv</td><td><code>!arxiv</code></td><td>science</td><td><code>rss_atom</code></td><td>10</td><td><span class="badge badge-on">enabled</span></td></tr>
+          <tr><td>openlibrary</td><td><code>!ol</code></td><td>books</td><td><code>json_api</code></td><td>10</td><td><span class="badge badge-on">enabled</span></td></tr>
+          <tr><td>cratesio</td><td><code>!crates</code></td><td>it</td><td><code>json_api</code></td><td>10</td><td><span class="badge badge-on">enabled</span></td></tr>
+          <tr><td>pkg.go.dev</td><td><code>!go</code></td><td>it</td><td><code>html_css</code></td><td>10</td><td><span class="badge badge-on">enabled</span></td></tr>
+          <tr><td>mdn</td><td><code>!mdn</code></td><td>it</td><td><code>json_api</code></td><td>10</td><td><span class="badge badge-on">enabled</span></td></tr>
+          <tr><td>openverse</td><td><code>!ov</code></td><td>images</td><td><code>json_api</code></td><td>20</td><td><span class="badge badge-on">enabled</span></td></tr>
+          <tr><td>wikimedia_commons</td><td><code>!commons</code></td><td>images</td><td><code>json_api</code></td><td>20</td><td><span class="badge badge-on">enabled</span></td></tr>
+          <tr><td>musicbrainz</td><td><code>!mb</code></td><td>music</td><td><code>json_api</code></td><td>10</td><td><span class="badge badge-on">enabled</span></td></tr>
+          <tr><td>archwiki</td><td><code>!arch</code></td><td>it</td><td><code>mediawiki</code></td><td>10</td><td><span class="badge badge-on">enabled</span></td></tr>
+          <tr><td>gentoowiki</td><td><code>!gentoo</code></td><td>it</td><td><code>mediawiki</code></td><td>10</td><td><span class="badge badge-on">enabled</span></td></tr>
+          <tr><td>nixoswiki</td><td><code>!nixos</code></td><td>it</td><td><code>mediawiki</code></td><td>10</td><td><span class="badge badge-on">enabled</span></td></tr>
+          <tr><td>github</td><td><code>!gh</code></td><td>it</td><td><code>json_api</code></td><td>10</td><td><span class="badge badge-off">disabled</span></td></tr>
+          <tr><td>google</td><td><code>!g</code></td><td>general</td><td><code>html_css</code></td><td>10</td><td><span class="badge badge-off">disabled</span></td></tr>
+          <tr><td>brave</td><td><code>!brave</code></td><td>general</td><td><code>json_api</code></td><td>10</td><td><span class="badge badge-off">disabled</span></td></tr>
+        </table>
+      </div>
+
+      <p>Disabled engines require API keys (<code>GITHUB_TOKEN</code>, <code>BRAVE_API_KEY</code>) or face aggressive anti-bot rate limits. They are excluded from the homepage picker and default queries.</p>
+    </main>
+  </div>
+
+  <footer>
+    SearUp &middot; MIT License &middot;
+    <a href="https://github.com/eskridd/SearUp">GitHub</a> &middot;
+    <a href="https://codeberg.org/vfz/SearUp">Codeberg</a> &middot;
+    <a href="https://tangled.org/rage.tngl.sh/SearUp">Tangled</a>
+  </footer>
 </body>
 </html>
-
