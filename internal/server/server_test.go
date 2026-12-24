@@ -267,7 +267,7 @@ func TestStrictCSPAndNoInlineScripts(t *testing.T) {
 			if !strings.Contains(body, `<script src="/static/theme.js"></script>`) {
 				t.Errorf("%s missing /static/theme.js script tag", path)
 			}
-			if !strings.Contains(body, `class="site-header"`) || !strings.Contains(body, `class="theme-toggle"`) || !strings.Contains(body, `class="site-footer"`) {
+			if !strings.Contains(body, `class="site-header`) || !strings.Contains(body, `class="theme-toggle"`) || !strings.Contains(body, `class="site-footer"`) {
 				t.Errorf("%s missing shared header/toggle/footer", path)
 			}
 			if !strings.Contains(body, `href="/engines">Engines</a>`) || !strings.Contains(body, `MIT License</a>`) {

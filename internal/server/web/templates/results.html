@@ -3,25 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SearUp</title>
+  <title>{{.Query}} - SearUp</title>
   <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/theme.js"></script>
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="24" height="24" class="brand-icon"> SearUp</a>
-    <button class="theme-toggle" type="button" aria-label="Toggle theme">Theme</button>
-    <form class="search-form" action="/search" method="get" role="search">
-      <input id="q" name="q" type="search" value="{{.Query}}" autocomplete="off" maxlength="500" required autofocus>
-      <button type="submit">Search</button>
-    </form>
-    <nav class="category-tabs">
-      <a class="tab{{if eq .Selected ""}} tab-active{{end}}" href="/search">All</a>
-      <a class="tab{{if eq .Selected "images"}} tab-active{{end}}" href="/search?categories=images">Images</a>
-      <a class="tab{{if eq .Selected "videos"}} tab-active{{end}}" href="/search?categories=videos">Videos</a>
-      <a class="tab{{if eq .Selected "news"}} tab-active{{end}}" href="/search?categories=news">News</a>
-      <a class="tab{{if eq .Selected "files"}} tab-active{{end}}" href="/search?categories=files">Files</a>
+    <div class="header-bar">
+      <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="24" height="24" class="brand-icon"> SearUp</a>
+      <form class="search-form" action="/search" method="get" role="search">
+        <label class="sr-only" for="q">Search query</label>
+        <input id="q" name="q" type="search" value="{{.Query}}" autocomplete="off" maxlength="500" required autofocus>
+        <button type="submit">Search</button>
+      </form>
+      <button class="theme-toggle" type="button" aria-label="Toggle theme">Theme</button>
+    </div>
+    <nav class="category-tabs" aria-label="Search categories">
+      <a class="tab{{if eq .Selected ""}} tab-active{{end}}" href="/search?q={{.Query}}">All</a>
+      <a class="tab{{if eq .Selected "images"}} tab-active{{end}}" href="/search?q={{.Query}}&amp;categories=images">Images</a>
+      <a class="tab{{if eq .Selected "videos"}} tab-active{{end}}" href="/search?q={{.Query}}&amp;categories=videos">Videos</a>
+      <a class="tab{{if eq .Selected "news"}} tab-active{{end}}" href="/search?q={{.Query}}&amp;categories=news">News</a>
+      <a class="tab{{if eq .Selected "files"}} tab-active{{end}}" href="/search?q={{.Query}}&amp;categories=files">Files</a>
     </nav>
   </header>
 
@@ -67,7 +70,7 @@
         <div class="infobox-header">{{.InfoboxTitle}}</div>
         {{if .InfoboxThumbnail}}<img src="{{.InfoboxThumbnail}}" alt="{{.InfoboxTitle}}" class="infobox-thumb" loading="lazy">{{end}}
         <p class="infobox-extract">{{.InfoboxExtract}}</p>
-        {{if .InfoboxURL}}<a href="{{.InfoboxURL}}" class="infobox-link">Read on {{.InfoboxEngine}}</a>{{end}}
+        {{if .InfoboxURL}}<a href="{{.InfoboxURL}}" class="infobox-link" rel="noopener noreferrer">Read on {{.InfoboxEngine}}</a>{{end}}
       </aside>
       {{end}}
     </div>

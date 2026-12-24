@@ -10,18 +10,23 @@
   <script src="/static/theme.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="24" height="24" class="brand-icon"> SearUp</a>
-    <button class="theme-toggle" type="button" aria-label="Toggle theme">Theme</button>
+  <header class="site-header header-simple">
+    <div class="header-bar">
+      <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="24" height="24" class="brand-icon"> SearUp</a>
+      <button class="theme-toggle" type="button" aria-label="Toggle theme">Theme</button>
+    </div>
   </header>
 
   <main class="container hero">
+    <h1 class="hero-brand"><img src="/static/logo.svg" alt="" width="40" height="40" class="hero-logo"> SearUp</h1>
     <p class="hero-sub">Privacy-respecting, self-hosted metasearch.</p>
 
-    <form class="search-form" action="/search" method="get" role="search" id="search-form">
-      <label class="sr-only" for="q">Search query</label>
-      <input id="q" name="q" type="search" placeholder="Search the web..." autocomplete="off" maxlength="500" required autofocus>
-      <button type="submit">Search</button>
+    <div class="hero-search">
+      <form class="search-form" action="/search" method="get" role="search" id="search-form">
+        <label class="sr-only" for="q">Search query</label>
+        <input id="q" name="q" type="search" placeholder="Search the web..." autocomplete="off" maxlength="500" required autofocus>
+        <button type="submit">Search</button>
+      </form>
 
       <details class="engine-picker">
         <summary>Pick search engines</summary>
@@ -31,7 +36,7 @@
           {{end}}
         </div>
       </details>
-    </form>
+    </div>
 
     <div class="category-chips">
       <a class="chip" href="/search?categories=images">Images</a>

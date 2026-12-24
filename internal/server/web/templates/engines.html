@@ -9,14 +9,16 @@
   <script src="/static/theme.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="24" height="24" class="brand-icon"> SearUp</a>
-    <button class="theme-toggle" type="button" aria-label="Toggle theme">Theme</button>
+  <header class="site-header header-simple">
+    <div class="header-bar">
+      <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="24" height="24" class="brand-icon"> SearUp</a>
+      <button class="theme-toggle" type="button" aria-label="Toggle theme">Theme</button>
+    </div>
   </header>
 
   <main class="container">
-    <h1>Search Engines</h1>
-    <p class="muted">All engines available in this SearUp instance. Disabled engines are skipped.</p>
+    <h1 class="page-title">Search Engines</h1>
+    <p class="page-sub">All engines configured in this SearUp instance. Disabled engines are skipped.</p>
 
     <div class="engine-grid">
       {{range .Engines}}

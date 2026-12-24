@@ -3,18 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Not found - SearUp</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>Error - SearUp</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
   <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/theme.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="/">SearUp</a>
+  <header class="site-header header-simple">
+    <div class="header-bar">
+      <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="24" height="24" class="brand-icon"> SearUp</a>
+      <button class="theme-toggle" type="button" aria-label="Toggle theme">Theme</button>
+    </div>
   </header>
 
   <main class="container">
-    <p>{{.Error}}</p>
+    <div class="notice notice-error" role="alert"><p>{{.Error}}</p></div>
     <p><a href="/">Back to search</a></p>
   </main>
+
+  <footer class="site-footer">
+    <p><a href="/engines">Engines</a> &middot; <a href="https://eskridd.github.io/SearUp/">Docs</a> &middot; <a href="https://github.com/eskridd/SearUp/blob/main/LICENSE">MIT License</a></p>
+  </footer>
 </body>
 </html>
