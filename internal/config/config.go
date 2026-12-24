@@ -27,10 +27,11 @@ type EngineConfig struct {
 }
 
 type Config struct {
-	Port         string
-	SecretKey    string
-	QueryTimeout time.Duration
-	Engines      []EngineConfig
+	Port           string
+	SecretKey      string
+	QueryTimeout   time.Duration
+	TrustedProxies string
+	Engines        []EngineConfig
 }
 
 type rawConfig struct {
@@ -90,6 +91,9 @@ func Load(yamlPath string) (Config, error) {
 			return cfg, fmt.Errorf("SEARUP_TIMEOUT %q is not a duration: %w", v, err)
 		}
 		cfg.QueryTimeout = d
+	}
+	if v := os.Getenv("SEARUP_TRUSTED_PROXIES"); v != "" {
+		cfg.TrustedProxies = v
 	}
 
 	if strings.TrimSpace(cfg.Port) == "" {

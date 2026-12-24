@@ -34,6 +34,7 @@ var version = "dev"
 func run() error {
 	configPath := flag.String("config", "config/engines.yaml", "path to the engine configuration YAML")
 	addr := flag.String("addr", "", "address to listen on, for example 0.0.0.0:8080")
+	trustedProxies := flag.String("trusted-proxies", "", "comma-separated trusted proxy IPs or CIDRs")
 	healthcheck := flag.Bool("healthcheck", false, "check the listening port and exit")
 	showVersion := flag.Bool("version", false, "print version and exit")
 	flag.Parse()
@@ -48,6 +49,9 @@ func run() error {
 	cfg, err := config.Load(*configPath)
 	if err != nil {
 		return err
+	}
+	if *trustedProxies != "" {
+		cfg.TrustedProxies = *trustedProxies
 	}
 
 	if *healthcheck {

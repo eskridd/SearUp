@@ -12,6 +12,11 @@ Searup sends your query to multiple search engines and combines the results into
 
 Licensed under the [MIT License](LICENSE). Copyright (c) 2026 eskrid.
 
+## Configuration
+
+- `SEARUP_TRUSTED_PROXIES` - comma-separated trusted proxy IPs/CIDRs for X-Forwarded-For handling.
+- `/engines` - runtime engine status page.
+
 ## Install
 
 - Pre-built binary: download from [GitHub Releases](https://github.com/eskridd/SearUp/releases).

@@ -61,6 +61,18 @@ func newTestServer(t *testing.T, engines ...engine.Engine) http.Handler {
 	return srv.Routes()
 }
 
+func TestEnginesPageRenders(t *testing.T) {
+	handler := newTestServer(t, &stubEngine{name: "stub", results: []models.SearchResult{{Title: "x", URL: "https://example.com"}}})
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/engines", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d", rec.Code)
+	}
+	if !strings.Contains(rec.Body.String(), "stub") {
+		t.Fatalf("missing engine name")
+	}
+}
+
 func TestHomeRenders(t *testing.T) {
 	handler := newTestServer(t, &stubEngine{name: "stub", results: []models.SearchResult{{Title: "x", URL: "https://example.com"}}})
 	rec := httptest.NewRecorder()

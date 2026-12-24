@@ -21,10 +21,11 @@ import (
 var webFS embed.FS
 
 type Server struct {
-	cfg       config.Config
-	engines   []engine.Engine
-	templates *template.Template
-	log       *slog.Logger
+	cfg            config.Config
+	engines        []engine.Engine
+	templates      *template.Template
+	log            *slog.Logger
+	trustedProxies []string
 }
 
 func New(cfg config.Config, engines []engine.Engine, log *slog.Logger) (*Server, error) {
@@ -32,13 +33,23 @@ func New(cfg config.Config, engines []engine.Engine, log *slog.Logger) (*Server,
 	if err != nil {
 		return nil, fmt.Errorf("parse templates: %w", err)
 	}
-	return &Server{cfg: cfg, engines: engines, templates: tmpl, log: log}, nil
+	var proxies []string
+	if cfg.TrustedProxies != "" {
+		for _, p := range strings.Split(cfg.TrustedProxies, ",") {
+			p = strings.TrimSpace(p)
+			if p != "" {
+				proxies = append(proxies, p)
+			}
+		}
+	}
+	return &Server{cfg: cfg, engines: engines, templates: tmpl, log: log, trustedProxies: proxies}, nil
 }
 
 func (s *Server) Routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", s.handleHome)
 	mux.HandleFunc("GET /search", s.handleSearch)
+	mux.HandleFunc("GET /engines", s.handleEngines)
 	mux.HandleFunc("GET /healthz", s.handleHealth)
 	mux.HandleFunc("GET /favicon.svg", s.handleFavicon)
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.FS(staticSub()))))
@@ -101,19 +112,101 @@ func (s *Server) securityHeaders(next http.Handler) http.Handler {
 	})
 }
 
+func (s *Server) clientIP(r *http.Request) string {
+	ip := r.RemoteAddr
+	if host, _, err := net.SplitHostPort(ip); err == nil {
+		ip = host
+	}
+	if !s.isTrustedProxy(ip) {
+		return ip
+	}
+	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
+		parts := strings.Split(xff, ",")
+		for i := len(parts) - 1; i >= 0; i-- {
+			candidate := strings.TrimSpace(parts[i])
+			if candidate == "" {
+				continue
+			}
+			if !s.isTrustedProxy(candidate) {
+				return candidate
+			}
+		}
+		if len(parts) > 0 {
+			return strings.TrimSpace(parts[0])
+		}
+	}
+	if xri := strings.TrimSpace(r.Header.Get("X-Real-IP")); xri != "" {
+		return xri
+	}
+	return ip
+}
+
+func (s *Server) isTrustedProxy(ip string) bool {
+	parsed := net.ParseIP(ip)
+	for _, t := range s.trustedProxies {
+		if strings.Contains(t, "/") {
+			_, cidr, err := net.ParseCIDR(t)
+			if err == nil && cidr.Contains(parsed) {
+				return true
+			}
+		} else {
+			if net.ParseIP(t).Equal(parsed) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func (s *Server) rateLimit(next http.Handler) http.Handler {
 	rl := newRateLimiter()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ip := r.RemoteAddr
-		if host, _, err := net.SplitHostPort(ip); err == nil {
-			ip = host
-		}
+		ip := s.clientIP(r)
 		if !rl.allow(ip) {
 			http.Error(w, "Too many requests", http.StatusTooManyRequests)
 			return
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+type engineRow struct {
+	Name       string
+	Bang       string
+	Category   string
+	Driver     string
+	Status     string
+	AvgLatency int64
+	Successes  int64
+	Errors     int64
+}
+
+func (s *Server) handleEngines(w http.ResponseWriter, r *http.Request) {
+	rows := make([]engineRow, 0, len(s.cfg.Engines))
+	for _, e := range s.cfg.Engines {
+		status := "disabled"
+		if e.Enabled {
+			status = "healthy"
+		}
+		rows = append(rows, engineRow{
+			Name:       e.Name,
+			Bang:       e.Bang,
+			Category:   e.Category,
+			Driver:     e.Driver,
+			Status:     status,
+			AvgLatency: 0,
+			Successes:  0,
+			Errors:     0,
+		})
+	}
+	if r.URL.Query().Get("format") == "json" {
+		w.Header().Set("Content-Type", "application/json")
+		// simple encoding
+		fmt.Fprintf(w, `{"engines":%d}`, len(rows))
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	s.templates.ExecuteTemplate(w, "engines.html", map[string]interface{}{"Engines": rows})
 }
 
 func (s *Server) handleHome(w http.ResponseWriter, r *http.Request) {

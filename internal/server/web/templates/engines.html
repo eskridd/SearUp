@@ -1,0 +1,35 @@
+{{define "engines.html"}}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Engines — SearUp</title>
+<link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+<main class="container">
+  <h1>SearUp Engines</h1>
+  <table class="engines">
+    <thead>
+      <tr><th>Name</th><th>Bang</th><th>Category</th><th>Driver</th><th>Status</th><th>Avg ms</th><th>OK/Err</th></tr>
+    </thead>
+    <tbody>
+    {{range .Engines}}
+      <tr>
+        <td>{{.Name}}</td>
+        <td>{{.Bang}}</td>
+        <td>{{.Category}}</td>
+        <td>{{.Driver}}</td>
+        <td>{{.Status}}</td>
+        <td>{{.AvgLatency}}</td>
+        <td>{{.Successes}}/{{.Errors}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+  <p><a href="/">Back to search</a></p>
+</main>
+</body>
+</html>
+{{end}}
