@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SearUp</title>
   <meta name="description" content="Privacy-respecting, self-hosted metasearch engine.">
-  <link rel="icon" href="https://raw.githubusercontent.com/eskridd/assets5b/main/icon.ico">
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
   <link rel="stylesheet" href="/static/style.css">
   <script>document.documentElement.dataset.theme=localStorage.getItem("theme")||"auto";</script>
 </head>
@@ -18,20 +18,20 @@
   <main class="container hero">
     <p class="hero-sub">Privacy-respecting, self-hosted metasearch.</p>
 
-    <form class="search-form" action="/search" method="get" role="search">
+    <form class="search-form" action="/search" method="get" role="search" id="search-form">
       <label class="sr-only" for="q">Search query</label>
       <input id="q" name="q" type="search" placeholder="Search the web..." autocomplete="off" maxlength="500" required autofocus>
       <button type="submit">Search</button>
-    </form>
 
-    <details class="engine-picker">
-      <summary>Pick search engines</summary>
-      <div class="engine-picker-grid">
-        {{range .Engines}}
-        <label class="engine-checkbox"><input type="checkbox" name="engines" value="{{.}}"> {{.}}</label>
-        {{end}}
-      </div>
-    </details>
+      <details class="engine-picker">
+        <summary>Pick search engines</summary>
+        <div class="engine-picker-grid">
+          {{range .Engines}}
+          <label class="engine-checkbox"><input type="checkbox" name="engines" value="{{.}}" form="search-form"> {{.}}</label>
+          {{end}}
+        </div>
+      </details>
+    </form>
 
     <div class="category-chips">
       <a class="chip" href="/search?categories=images">Images</a>
@@ -44,8 +44,25 @@
   </main>
 
   <footer class="site-footer">
-    <p><a href="/engines">Engines</a> &middot; <a href="https://eskridd.github.io/SearUp/">Docs</a> &middot; <a href="LICENSE">MIT License</a></p>
+    <p><a href="/engines">Engines</a> &middot; <a href="https://eskridd.github.io/SearUp/">Docs</a> &middot; <a href="https://github.com/eskridd/SearUp/blob/main/LICENSE">MIT License</a></p>
   </footer>
-  <script>function toggleTheme(){var t=document.documentElement.dataset.theme||"auto";var n=t==="dark"?"light":"dark";document.documentElement.dataset.theme=n;localStorage.setItem("theme",n);}</script>
+  <script>
+  function toggleTheme() {
+    var root = document.documentElement;
+    var cur = root.dataset.theme || "auto";
+    var isDark = cur === "dark" || (cur === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    var next = isDark ? "light" : "dark";
+    root.dataset.theme = next;
+    localStorage.setItem("theme", next);
+    updateThemeBtn(next);
+  }
+  function updateThemeBtn(t) {
+    var btn = document.querySelector(".theme-toggle");
+    if (!btn) return;
+    var isDark = t === "dark" || (t === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    btn.textContent = isDark ? "Light" : "Dark";
+  }
+  updateThemeBtn(document.documentElement.dataset.theme || "auto");
+  </script>
 </body>
 </html>

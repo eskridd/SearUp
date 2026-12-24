@@ -4,12 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Engines - SearUp</title>
-  <link rel="icon" href="https://raw.githubusercontent.com/eskridd/assets5b/main/icon.ico">
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
   <link rel="stylesheet" href="/static/style.css">
-<script>document.documentElement.dataset.theme=localStorage.getItem("theme")||"auto";</script></head>
+  <script>document.documentElement.dataset.theme=localStorage.getItem("theme")||"auto";</script>
+</head>
 <body>
   <header class="site-header">
     <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="24" height="24" class="brand-icon"> SearUp</a>
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">Theme</button>
   </header>
 
   <main class="container">
@@ -43,7 +45,23 @@
   <footer class="site-footer">
     <p><a href="/">Home</a> &middot; <a href="https://eskridd.github.io/SearUp/">Docs</a></p>
   </footer>
+  <script>
+  function toggleTheme() {
+    var root = document.documentElement;
+    var cur = root.dataset.theme || "auto";
+    var isDark = cur === "dark" || (cur === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    var next = isDark ? "light" : "dark";
+    root.dataset.theme = next;
+    localStorage.setItem("theme", next);
+    updateThemeBtn(next);
+  }
+  function updateThemeBtn(t) {
+    var btn = document.querySelector(".theme-toggle");
+    if (!btn) return;
+    var isDark = t === "dark" || (t === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    btn.textContent = isDark ? "Light" : "Dark";
+  }
+  updateThemeBtn(document.documentElement.dataset.theme || "auto");
+  </script>
 </body>
 </html>
-
-

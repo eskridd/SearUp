@@ -1,4 +1,5 @@
 package server
+
 import (
 	"compress/gzip"
 	"embed"
@@ -281,10 +282,10 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Query().Get("format") == "json" {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		_ = json.NewEncoder(w).Encode(map[string]interface{}{
-			"query": query,
-			"results": response.Results,
-			"failures": response.Failures,
-			"elapsed_ms": response.Elapsed.Milliseconds(),
+			"query":       query,
+			"results":     response.Results,
+			"failures":    response.Failures,
+			"elapsed_ms":  response.Elapsed.Milliseconds(),
 			"has_results": response.HasResults,
 		})
 		return
@@ -512,8 +513,6 @@ func fetchWikipediaExtract(title string) (string, string) {
 	return "", ""
 }
 
-
-
 func (s *Server) gzip(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
@@ -541,4 +540,3 @@ type gzipResponseWriter struct {
 func (g *gzipResponseWriter) Write(b []byte) (int, error) {
 	return g.Writer.Write(b)
 }
-
