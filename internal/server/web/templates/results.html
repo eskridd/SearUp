@@ -42,7 +42,7 @@
         <div class="image-grid">
           {{range .Results}}
           <div class="image-card">
-            {{if .Thumbnail}}<a href="{{.URL}}" rel="noopener noreferrer" class="image-link"><img src="{{.Thumbnail}}" alt="{{.Title}}" loading="lazy" class="image-thumb"></a>{{end}}
+            {{if .Thumbnail}}<a href="{{.URL}}" rel="noopener noreferrer" class="image-link"><img src="{{.Thumbnail}}" alt="{{.Title}}" loading="lazy" class="image-thumb"></a>{{else}}<a href="{{.URL}}" rel="noopener noreferrer" class="image-link"><img src="{{.URL}}" alt="{{.Title}}" loading="lazy" class="image-thumb"></a>{{end}}
             <a href="{{.URL}}" rel="noopener noreferrer" class="image-title">{{.Title}}</a>
             <p class="image-source">{{.Engine}}</p>
           </div>
