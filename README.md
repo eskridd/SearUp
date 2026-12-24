@@ -12,9 +12,9 @@
   <a href="https://github.com/eskridd/SearUp/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-blue" /></a>
 </p>
 
-> **No AI.** Pure web results. Zero tracking. Zero ads. No AI features, LLM summaries, or AI-generated code.
+> No AI. Pure web results. Zero tracking. Zero ads.
 
-SearUp sends your query to multiple search engines at once, deduplicates and ranks the results, and renders them in a minimal web interface. It runs on your own hardware, keeps no search history, and needs no account.
+SearUp sends your query to multiple search engines at once, deduplicates and ranks the results, and renders them in a minimal web interface. Runs on your own hardware, keeps no search history, needs no account.
 
 ## Quick start
 
@@ -35,7 +35,7 @@ Open `http://localhost:8080`.
 
 ## Features
 
-- Concurrent fan-out to 17+ engines with soft (1.5s) and hard (4s) deadlines
+- Concurrent fan-out to 17+ engines with 1.5s soft / 4s hard deadlines
 - Five generic drivers: `json_api`, `html_css`, `rss_atom`, `mediawiki`, `opensearch`
 - Bang shortcuts: `!ddg`, `!w`, `!hn`, `!arch`, `!gentoo`, `!nixos`, and more
 - In-memory TTL cache (5 min, 500 entries)
@@ -74,7 +74,3 @@ Codeberg and Tangled are read-only mirrors. Issues and PRs go to GitHub only.
 - GitHub: https://github.com/eskridd/SearUp
 - Codeberg: https://codeberg.org/vfz/SearUp
 - Tangled: https://tangled.org/rage.tngl.sh/SearUp
-
-## License
-
-MIT
