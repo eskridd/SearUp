@@ -1,0 +1,29 @@
+# Binaries
+/searup
+/searup.exe
+/dist/
+/build/
+
+# Test and coverage output
+*.test
+*.out
+coverage.html
+coverage.txt
+
+# Go workspace and caches
+go.work
+go.work.sum
+
+# Environment and secrets
+.env
+!.env.example
+
+# OS and editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~

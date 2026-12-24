@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SearUp</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">SearUp</a>
+  </header>
+
+  <main class="container">
+    <form class="search-form" action="/search" method="get" role="search">
+      <label class="sr-only" for="q">Search query</label>
+      <input id="q" name="q" type="search" value="{{.Query}}" autocomplete="off" maxlength="500" required autofocus>
+      <button type="submit">Search</button>
+    </form>
+
+    {{if .Error}}
+    <div class="notice notice-error" role="alert">
+      <p>{{.Error}}</p>
+    </div>
+    {{end}}
+
+    {{if .HasResults}}
+    <p class="result-meta">{{len .Results}} results in {{.Elapsed}}</p>
+
+    <ol class="results">
+      {{range .Results}}
+      <li class="result">
+        <a class="result-title" href="{{.URL}}" rel="noopener noreferrer">{{.Title}}</a>
+        <a class="result-url" href="{{.URL}}" rel="noopener noreferrer">{{.URL}}</a>
+        {{if .Snippet}}<p class="result-snippet">{{.Snippet}}</p>{{end}}
+        <p class="result-engine">{{.Engine}}</p>
+      </li>
+      {{end}}
+    </ol>
+    {{else if not .Error}}
+    <div class="notice notice-info" role="status">
+      <p>No results for that query.</p>
+    </div>
+    {{end}}
+
+    {{if .Failures}}
+    <details class="failures">
+      <summary>Engines that did not answer ({{len .Failures}})</summary>
+      <ul>
+        {{range .Failures}}<li>{{.}}</li>{{end}}
+      </ul>
+    </details>
+    {{end}}
+  </main>
+</body>
+</html>

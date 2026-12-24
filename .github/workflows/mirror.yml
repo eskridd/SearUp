@@ -1,0 +1,41 @@
+name: Mirror to Codeberg and Tangled
+
+on:
+  push:
+    branches:
+      - "*"
+    tags:
+      - "*"
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up SSH agent for Tangled
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.TANGLED_SSH_KEY }}
+
+      - name: Add Codeberg remote
+        run: |
+          git remote add codeberg "https://${CODEBERG_USER}:${CODEBERG_TOKEN}@codeberg.org/vfz/SearUp.git"
+        env:
+          CODEBERG_USER: ${{ secrets.CODEBERG_USER }}
+          CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
+
+      - name: Add Tangled remote
+        # Verify the exact SSH clone URL on the Tangled repository page before relying on this.
+        run: git remote add tangled git@tangled.org:rage.tngl.sh
+
+      - name: Push branches and tags
+        run: |
+          git push --prune codeberg "refs/heads/*:refs/heads/*" "refs/tags/*:refs/tags/*"
+          git push --prune tangled "refs/heads/*:refs/heads/*" "refs/tags/*:refs/tags/*"

@@ -1,0 +1,246 @@
+package server
+
+import (
+	"embed"
+	"fmt"
+	"html/template"
+	"io/fs"
+	"log/slog"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/eskridd/SearUp/internal/config"
+	"github.com/eskridd/SearUp/internal/engine"
+	"github.com/eskridd/SearUp/internal/models"
+)
+
+//go:embed web/templates/*.html web/static/*
+var webFS embed.FS
+
+type Server struct {
+	cfg       config.Config
+	engines   []engine.Engine
+	templates *template.Template
+	log       *slog.Logger
+}
+
+func New(cfg config.Config, engines []engine.Engine, log *slog.Logger) (*Server, error) {
+	tmpl, err := template.New("").ParseFS(webFS, "web/templates/*.html")
+	if err != nil {
+		return nil, fmt.Errorf("parse templates: %w", err)
+	}
+	return &Server{cfg: cfg, engines: engines, templates: tmpl, log: log}, nil
+}
+
+func (s *Server) Routes() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /{$}", s.handleHome)
+	mux.HandleFunc("GET /search", s.handleSearch)
+	mux.HandleFunc("GET /healthz", s.handleHealth)
+	mux.HandleFunc("GET /favicon.svg", s.handleFavicon)
+	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.FS(staticSub()))))
+	mux.HandleFunc("/", s.handleNotFound)
+
+	return s.logRequests(s.recoverer(mux))
+}
+
+type searchView struct {
+	Query      string
+	Bang       string
+	Results    []models.SearchResult
+	Failures   []string
+	HasResults bool
+	Error      string
+	Elapsed    time.Duration
+	Engines    []string
+	Categories []string
+	Selected   string
+}
+
+func (s *Server) handleHome(w http.ResponseWriter, r *http.Request) {
+	s.render(w, r, "home.html", searchView{
+		Engines:    s.engineNames(),
+		Categories: s.cfg.Categories(),
+	})
+}
+
+func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
+	rawQuery := strings.TrimSpace(r.URL.Query().Get("q"))
+	if rawQuery == "" {
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
+	if len(rawQuery) > 500 {
+		s.renderError(w, r, "Query is too long. Keep it under 500 characters.", http.StatusRequestEntityTooLarge)
+		return
+	}
+
+	bang, query := parseBang(rawQuery)
+
+	categories := parseCategories(r.URL.Query().Get("categories"))
+
+	engines := s.selectEngines(bang, query, categories)
+	if len(engines) == 0 {
+		s.renderError(w, r, "No search engines match your request.", http.StatusServiceUnavailable)
+		return
+	}
+
+	response := engine.RunAll(r.Context(), engines, query, engine.Options{Budget: s.cfg.QueryTimeout})
+	view := searchView{
+		Query:      rawQuery,
+		Bang:       bang,
+		Results:    response.Results,
+		Failures:   response.Failures,
+		HasResults: response.HasResults,
+		Elapsed:    response.Elapsed,
+		Engines:    s.engineNames(),
+		Categories: s.cfg.Categories(),
+		Selected:   strings.Join(categories, ","),
+	}
+	if !response.HasResults {
+		if len(response.Failures) == len(engines) {
+			view.Error = "No engine returned results. The search engines may be unavailable right now."
+			s.renderError(w, r, view.Error, http.StatusBadGateway)
+			return
+		}
+		view.Error = "No results found for that query."
+	}
+	s.render(w, r, "results.html", view)
+}
+
+func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write([]byte(`{"status":"ok"}`))
+}
+
+func (s *Server) handleFavicon(w http.ResponseWriter, r *http.Request) {
+	data, err := webFS.ReadFile("web/static/favicon.svg")
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", "image/svg+xml")
+	_, _ = w.Write(data)
+}
+
+func (s *Server) handleNotFound(w http.ResponseWriter, r *http.Request) {
+	s.renderError(w, r, "Page not found.", http.StatusNotFound)
+}
+
+func (s *Server) renderError(w http.ResponseWriter, r *http.Request, message string, status int) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(status)
+	_ = s.templates.ExecuteTemplate(w, "error.html", searchView{Error: message, Engines: s.engineNames(), Categories: s.cfg.Categories()})
+}
+
+func (s *Server) render(w http.ResponseWriter, r *http.Request, name string, data searchView) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if err := s.templates.ExecuteTemplate(w, name, data); err != nil {
+		s.log.Error("render template", "template", name, "error", err)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+	}
+}
+
+func (s *Server) engineNames() []string {
+	names := make([]string, 0, len(s.engines))
+	for _, e := range s.engines {
+		names = append(names, e.Name())
+	}
+	return names
+}
+
+func parseBang(query string) (string, string) {
+	if strings.HasPrefix(query, "!") {
+		parts := strings.SplitN(query, " ", 2)
+		bang := parts[0]
+		rest := ""
+		if len(parts) > 1 {
+			rest = strings.TrimSpace(parts[1])
+		}
+		return bang, rest
+	}
+	return "", query
+}
+
+func parseCategories(raw string) []string {
+	if raw == "" {
+		return nil
+	}
+	parts := strings.Split(raw, ",")
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		p = strings.TrimSpace(p)
+		if p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+func (s *Server) selectEngines(bang, query string, categories []string) []engine.Engine {
+
+	if bang != "" {
+		ec, ok := s.cfg.LookupByBang(bang)
+		if !ok {
+			return nil
+		}
+		for _, e := range s.engines {
+			if e.Name() == ec.Name {
+				return []engine.Engine{e}
+			}
+		}
+		return nil
+	}
+
+	if len(categories) > 0 {
+		catSet := make(map[string]struct{}, len(categories))
+		for _, c := range categories {
+			catSet[c] = struct{}{}
+		}
+		enabled := s.cfg.EnabledEngines()
+		var out []engine.Engine
+		for _, ec := range enabled {
+			if _, ok := catSet[ec.Category]; ok {
+				for _, e := range s.engines {
+					if e.Name() == ec.Name {
+						out = append(out, e)
+						break
+					}
+				}
+			}
+		}
+		return out
+	}
+
+	return s.engines
+}
+
+func (s *Server) recoverer(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		defer func() {
+			if recovered := recover(); recovered != nil {
+				s.log.Error("panic", "path", r.URL.Path, "panic", recovered)
+				http.Error(w, "internal server error", http.StatusInternalServerError)
+			}
+		}()
+		next.ServeHTTP(w, r)
+	})
+}
+
+func (s *Server) logRequests(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		start := time.Now()
+		next.ServeHTTP(w, r)
+		s.log.Info("request", "method", r.Method, "path", r.URL.Path, "duration", time.Since(start).String())
+	})
+}
+
+func staticSub() fs.FS {
+	sub, err := fs.Sub(webFS, "web/static")
+	if err != nil {
+		panic(err)
+	}
+	return sub
+}

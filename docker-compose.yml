@@ -1,0 +1,17 @@
+services:
+  searup:
+    build: .
+    image: searup:latest
+    ports:
+      - "${SEARUP_PORT:-8080}:8080"
+    environment:
+      SEARUP_PORT: "8080"
+      SEARUP_TIMEOUT: "15s"
+    volumes:
+      - ./config/engines.yaml:/etc/searup/engines.yaml:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/searup", "-healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SearUp</title>
+  <meta name="description" content="Privacy-respecting, self-hosted metasearch engine.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">SearUp</a>
+  </header>
+
+  <main class="container">
+    <form class="search-form" action="/search" method="get" role="search">
+      <label class="sr-only" for="q">Search query</label>
+      <input id="q" name="q" type="search" placeholder="Search" autocomplete="off" maxlength="500" required autofocus>
+      <button type="submit">Search</button>
+    </form>
+
+    {{if .Engines}}
+    <p class="engine-list">{{range $i, $e := .Engines}}{{if $i}} &middot; {{end}}{{$e}}{{end}}</p>
+    {{end}}
+  </main>
+
+  <footer class="site-footer">
+    <p><a href="/search?categories=it">IT</a> &middot; <a href="/search?categories=science">Science</a> &middot; <a href="/search?categories=books">Books</a> &middot; <a href="/search?categories=images">Images</a> &middot; <a href="/search?categories=music">Music</a></p>
+    <p>SearUp is free software under the MIT License.</p>
+  </footer>
+</body>
+</html>

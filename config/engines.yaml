@@ -1,0 +1,318 @@
+# Engine configuration for SearUp.
+#
+# Environment variables override these values:
+#   SEARUP_PORT, SEARUP_TIMEOUT, SEARUP_SECRET_KEY
+#
+# Only enabled engines are queried. Each engine gets its own timeout, and
+# the whole search is bounded by SEARUP_TIMEOUT (default 15s).
+#
+# Drivers: json_api, html_css, rss_atom, mediawiki, opensearch
+# Categories: general, images, videos, news, music, files, it, science,
+#   social_media, maps, dictionaries, books
+#
+# "disabled: true" marks rate-limited, anti-bot-heavy, or API-key-required
+# engines. Such engines are skipped unless enabled explicitly.
+#
+# Bang shortcuts let you search a single engine by prefixing the query
+# with !bang (for example "!w python" searches only Wikipedia).
+
+port: "8080"
+query_timeout: "15s"
+secret_key: ""
+
+engines:
+  # === General ===
+  - name: "duckduckgo"
+    driver: "html_css"
+    category: "general"
+    bang: '!ddg'
+    base_url: "https://html.duckduckgo.com/html/"
+    query_param: "q"
+    timeout: "8s"
+    result_limit: 10
+    enabled: true
+    settings:
+      search_url: "https://html.duckduckgo.com/html/?q={query}"
+      selectors:
+        container: ".result"
+        title: ".result__a"
+        url: ".result__a"
+        snippet: ".result__snippet"
+        thumbnail: ""
+      url_attribute: "href"
+
+  - name: "wikipedia"
+    driver: "mediawiki"
+    category: "general"
+    bang: '!w'
+    base_url: "https://en.wikipedia.org/"
+    query_param: "search"
+    timeout: "8s"
+    result_limit: 10
+    enabled: true
+    settings:
+      api_url: "https://en.wikipedia.org/w/api.php"
+      search_limit: 10
+
+  # === Dictionaries ===
+  - name: "wiktionary"
+    driver: "mediawiki"
+    category: "dictionaries"
+    bang: '!wikt'
+    base_url: "https://en.wiktionary.org/"
+    query_param: "search"
+    timeout: "8s"
+    result_limit: 10
+    enabled: true
+    settings:
+      api_url: "https://en.wiktionary.org/w/api.php"
+      search_limit: 10
+
+  # === Science ===
+  - name: "arxiv"
+    driver: "rss_atom"
+    category: "science"
+    bang: '!arxiv'
+    base_url: "https://export.arxiv.org/api/"
+    query_param: "search_query"
+    timeout: "10s"
+    result_limit: 10
+    enabled: true
+    settings:
+      feed_url: "https://export.arxiv.org/api/query?search_query=all:{query}&start=0&max_results={limit}"
+
+  # === Books ===
+  - name: "openlibrary"
+    driver: "json_api"
+    category: "books"
+    bang: '!ol'
+    base_url: "https://openlibrary.org/"
+    query_param: "q"
+    timeout: "10s"
+    result_limit: 10
+    enabled: true
+    settings:
+      endpoint: "https://openlibrary.org/search.json?q={query}&limit={limit}"
+      results_path: ".docs"
+      field_mapping:
+        title: ".title"
+        url: ".key"
+        snippet: ".first_sentence"
+        thumbnail: ".cover_i"
+
+  # === Social Media ===
+  - name: "hackernews"
+    driver: "json_api"
+    category: "social_media"
+    bang: '!hn'
+    base_url: "https://hn.algolia.com/"
+    query_param: "query"
+    timeout: "8s"
+    result_limit: 10
+    enabled: true
+    settings:
+      endpoint: "https://hn.algolia.com/api/v1/search?query={query}&tags=story"
+      results_path: ".hits"
+      field_mapping:
+        title: ".title"
+        url: ".url"
+        snippet: ".story_text"
+        thumbnail: ""
+
+  # === IT / Programming ===
+  - name: "stackoverflow"
+    driver: "json_api"
+    category: "it"
+    bang: '!so'
+    base_url: "https://api.stackexchange.com/"
+    query_param: "q"
+    timeout: "10s"
+    result_limit: 10
+    enabled: true
+    settings:
+      endpoint: "https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=relevance&q={query}&site=stackoverflow&pagesize={limit}"
+      results_path: ".items"
+      field_mapping:
+        title: ".title"
+        url: ".link"
+        snippet: ".body"
+        thumbnail: ""
+
+  - name: "cratesio"
+    driver: "json_api"
+    category: "it"
+    bang: '!crates'
+    base_url: "https://crates.io/"
+    query_param: "q"
+    timeout: "10s"
+    result_limit: 10
+    enabled: true
+    settings:
+      endpoint: "https://crates.io/api/v1/crates?q={query}&per_page={limit}"
+      results_path: ".crates"
+      field_mapping:
+        title: ".name"
+        url: ".id"
+        snippet: ".description"
+        thumbnail: ""
+
+  - name: "pkg.go.dev"
+    driver: "html_css"
+    category: "it"
+    bang: '!go'
+    base_url: "https://pkg.go.dev/"
+    query_param: "q"
+    timeout: "10s"
+    result_limit: 10
+    enabled: true
+    settings:
+      search_url: "https://pkg.go.dev/search?q={query}"
+      selectors:
+        container: ".search-result"
+        title: "h3 a"
+        url: "h3 a"
+        snippet: ".search-result-snippet"
+        thumbnail: ""
+      url_attribute: "href"
+
+  - name: "mdn"
+    driver: "json_api"
+    category: "it"
+    bang: '!mdn'
+    base_url: "https://developer.mozilla.org/"
+    query_param: "q"
+    timeout: "10s"
+    result_limit: 10
+    enabled: true
+    settings:
+      endpoint: "https://developer.mozilla.org/api/v1/search/en-US/?q={query}&page_size={limit}"
+      results_path: ".documents"
+      field_mapping:
+        title: ".title"
+        url: ".url"
+        snippet: ".excerpt"
+        thumbnail: ""
+
+  # === Images ===
+  - name: "wikimedia_commons"
+    driver: "json_api"
+    category: "images"
+    bang: '!commons'
+    base_url: "https://commons.wikimedia.org/"
+    query_param: "search"
+    timeout: "10s"
+    result_limit: 10
+    enabled: true
+    settings:
+      endpoint: "https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srsearch={query}&srnamespace=6&srlimit={limit}"
+      results_path: ".query.search"
+      field_mapping:
+        title: ".title"
+        url: ".url"
+        snippet: ".snippet"
+        thumbnail: ""
+
+  # === Music ===
+  - name: "musicbrainz"
+    driver: "json_api"
+    category: "music"
+    bang: '!mb'
+    base_url: "https://musicbrainz.org/"
+    query_param: "query"
+    timeout: "10s"
+    result_limit: 10
+    enabled: true
+    settings:
+      endpoint: "https://musicbrainz.org/ws/2/recording/?query={query}&fmt=json&limit={limit}"
+      results_path: ".recordings"
+      field_mapping:
+        title: ".title"
+        url: ".id"
+        snippet: ".artist-credit"
+        thumbnail: ""
+
+  # === Files ===
+  - name: "wikidata"
+    driver: "json_api"
+    category: "files"
+    bang: '!wd'
+    base_url: "https://www.wikidata.org/"
+    query_param: "search"
+    timeout: "10s"
+    result_limit: 10
+    enabled: true
+    settings:
+      endpoint: "https://www.wikidata.org/w/api.php?action=wbsearchentities&search={query}&language=en&format=json&limit={limit}"
+      results_path: ".search"
+      field_mapping:
+        title: ".label"
+        url: ".id"
+        snippet: ".description"
+        thumbnail: ""
+
+  # === Disabled: rate-limited / anti-bot / API key required ===
+  - name: "github"
+    driver: "json_api"
+    category: "it"
+    bang: '!gh'
+    base_url: "https://api.github.com/"
+    query_param: "q"
+    timeout: "10s"
+    result_limit: 10
+    enabled: false
+    disabled: true
+    api_key_env: "GITHUB_TOKEN"
+    settings:
+      endpoint: "https://api.github.com/search/repositories?q={query}&per_page={limit}"
+      results_path: ".items"
+      field_mapping:
+        title: ".full_name"
+        url: ".html_url"
+        snippet: ".description"
+        thumbnail: ".owner.avatar_url"
+      headers:
+        Accept: "application/vnd.github.v3+json"
+        User-Agent: "SearUp"
+
+  - name: "google"
+    driver: "html_css"
+    category: "general"
+    bang: '!g'
+    base_url: "https://www.google.com/"
+    query_param: "q"
+    timeout: "8s"
+    result_limit: 10
+    enabled: false
+    disabled: true
+    settings:
+      search_url: "https://www.google.com/search?q={query}"
+      selectors:
+        container: ".g"
+        title: "h3"
+        url: "a"
+        snippet: ".VwiC3b"
+        thumbnail: ""
+      url_attribute: "href"
+
+  - name: "brave"
+    driver: "json_api"
+    category: "general"
+    bang: '!brave'
+    base_url: "https://search.brave.com/"
+    query_param: "q"
+    timeout: "10s"
+    result_limit: 10
+    enabled: false
+    disabled: true
+    api_key_env: "BRAVE_API_KEY"
+    settings:
+      endpoint: "https://api.search.brave.com/res/v1/web/search?q={query}&count={limit}"
+      results_path: ".web.results"
+      field_mapping:
+        title: ".title"
+        url: ".url"
+        snippet: ".description"
+        thumbnail: ""
+      headers:
+        Accept: "application/json"
+        X-Subscription-Token: ""
