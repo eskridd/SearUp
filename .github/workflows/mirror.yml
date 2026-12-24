@@ -34,7 +34,7 @@ jobs:
 
       - name: Add Tangled remote
         if: ${{ secrets.TANGLED_SSH_KEY != '' }}
-        run: git remote add tangled git@tangled.org:rage.tngl.sh/searup.git
+        run: git remote add tangled rage.tngl.sh@tangled.org:did:plc:2peijnstvscg2apwouk766pm
 
       - name: Push branches and tags to Codeberg
         run: |
