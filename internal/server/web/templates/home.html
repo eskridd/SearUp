@@ -10,24 +10,37 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="32" height="32" class="brand-icon"> SearUp</a>
+    <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="24" height="24" class="brand-icon"> SearUp</a>
   </header>
 
-  <main class="container">
+  <main class="container hero">
+    <h1 class="hero-title">SearUp</h1>
+    <p class="hero-sub">Privacy-respecting, self-hosted metasearch.</p>
+
     <form class="search-form" action="/search" method="get" role="search">
       <label class="sr-only" for="q">Search query</label>
-      <input id="q" name="q" type="search" placeholder="Search" autocomplete="off" maxlength="500" required autofocus>
+      <input id="q" name="q" type="search" placeholder="Search the web..." autocomplete="off" maxlength="500" required autofocus>
       <button type="submit">Search</button>
     </form>
 
+    <details class="engine-picker">
+      <summary>Pick search engines</summary>
+      <div class="engine-picker-grid">
+        {{range .Engines}}
+        <label class="engine-checkbox"><input type="checkbox" name="engines" value="{{.}}"> {{.}}</label>
+        {{end}}
+      </div>
+    </details>
+
     <div class="category-chips">
-      <a class="chip{{if eq .Selected ""}} chip-active{{end}}" href="/search">All</a>
-      <a class="chip{{if eq .Selected "general"}} chip-active{{end}}" href="/search?categories=general">General</a>
-      <a class="chip{{if eq .Selected "it"}} chip-active{{end}}" href="/search?categories=it">IT</a>
-      <a class="chip{{if eq .Selected "science"}} chip-active{{end}}" href="/search?categories=science">Science</a>
-      <a class="chip{{if eq .Selected "images"}} chip-active{{end}}" href="/search?categories=images">Images</a>
-      <a class="chip{{if eq .Selected "books"}} chip-active{{end}}" href="/search?categories=books">Books</a>
-      <a class="chip{{if eq .Selected "music"}} chip-active{{end}}" href="/search?categories=music">Music</a>
+      <a class="chip" href="/search?categories=general">General</a>
+      <a class="chip" href="/search?categories=it">IT</a>
+      <a class="chip" href="/search?categories=science">Science</a>
+      <a class="chip" href="/search?categories=images">Images</a>
+      <a class="chip" href="/search?categories=books">Books</a>
+      <a class="chip" href="/search?categories=music">Music</a>
+      <a class="chip" href="/search?categories=news">News</a>
+      <a class="chip" href="/search?categories=videos">Videos</a>
     </div>
   </main>
 
@@ -36,4 +49,4 @@
   </footer>
 </body>
 </html>
-
+EOF

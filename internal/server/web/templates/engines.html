@@ -1,35 +1,47 @@
-{{define "engines.html"}}
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Engines — SearUp</title>
-<link rel="stylesheet" href="/static/style.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Engines - SearUp</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<main class="container">
-  <h1>SearUp Engines</h1>
-  <table class="engines">
-    <thead>
-      <tr><th>Name</th><th>Bang</th><th>Category</th><th>Driver</th><th>Status</th><th>Avg ms</th><th>OK/Err</th></tr>
-    </thead>
-    <tbody>
-    {{range .Engines}}
-      <tr>
-        <td>{{.Name}}</td>
-        <td>{{.Bang}}</td>
-        <td>{{.Category}}</td>
-        <td>{{.Driver}}</td>
-        <td>{{.Status}}</td>
-        <td>{{.AvgLatency}}</td>
-        <td>{{.Successes}}/{{.Errors}}</td>
-      </tr>
-    {{end}}
-    </tbody>
-  </table>
-  <p><a href="/">Back to search</a></p>
-</main>
+  <header class="site-header">
+    <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="24" height="24" class="brand-icon"> SearUp</a>
+  </header>
+
+  <main class="container">
+    <h1>Search Engines</h1>
+    <p class="muted">All engines available in this SearUp instance. Disabled engines are skipped.</p>
+
+    <div class="engine-grid">
+      {{range .Engines}}
+      <div class="engine-card">
+        <div class="engine-card-header">
+          <span class="engine-name">{{.Name}}</span>
+          <span class="engine-status status-{{.Status}}">{{.Status}}</span>
+        </div>
+        <div class="engine-meta">
+          <span class="engine-bang">{{.Bang}}</span>
+          <span class="engine-cat">{{.Category}}</span>
+          <span class="engine-driver">{{.Driver}}</span>
+        </div>
+        <div class="engine-stats">
+          <span>Avg: {{.AvgLatency}}ms</span>
+          <span>OK: {{.Successes}}</span>
+          <span>Err: {{.Errors}}</span>
+        </div>
+      </div>
+      {{end}}
+    </div>
+
+    <p><a href="/">Back to search</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <p><a href="/">Home</a> &middot; <a href="https://eskridd.github.io/SearUp/">Docs</a></p>
+  </footer>
 </body>
 </html>
-{{end}}
