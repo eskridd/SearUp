@@ -2,12 +2,15 @@ package server
 
 import (
 	"embed"
+	"encoding/json"
 	"fmt"
 	"html/template"
+	"io"
 	"io/fs"
 	"log/slog"
 	"net"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"time"
@@ -59,17 +62,22 @@ func (s *Server) Routes() http.Handler {
 }
 
 type searchView struct {
-	Query      string
-	Bang       string
-	Results    []models.SearchResult
-	Failures   []string
-	HasResults bool
-	Error      string
-	Elapsed    time.Duration
-	ElapsedStr string
-	Engines    []string
-	Categories []string
-	Selected   string
+	Query            string
+	Bang             string
+	Results          []models.SearchResult
+	Failures         []string
+	HasResults       bool
+	Error            string
+	Elapsed          time.Duration
+	ElapsedStr       string
+	Engines          []string
+	Categories       []string
+	Selected         string
+	InfoboxTitle     string
+	InfoboxExtract   string
+	InfoboxURL       string
+	InfoboxThumbnail string
+	InfoboxEngine    string
 }
 
 type rateLimiter struct {
@@ -238,7 +246,11 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response := engine.RunAll(r.Context(), engines, query, engine.Options{Budget: s.cfg.QueryTimeout}, categories, bang)
+	weights := make(map[string]float64, len(s.cfg.Engines))
+	for _, ec := range s.cfg.Engines {
+		weights[ec.Name] = ec.Weight
+	}
+	response := engine.RunAll(r.Context(), engines, query, engine.Options{Budget: s.cfg.QueryTimeout, Weights: weights}, categories, bang)
 	elapsedStr := fmt.Sprintf("%d ms", response.Elapsed.Milliseconds())
 	if response.Elapsed >= time.Second {
 		elapsedStr = fmt.Sprintf("%.2f s", response.Elapsed.Seconds())
@@ -262,7 +274,24 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		view.Error = "No results found for that query."
+		s.render(w, r, "results.html", view)
+		return
 	}
+
+	// Attach Wikipedia/Wikidata infobox from the first high-confidence result.
+	for _, res := range response.Results {
+		if res.Engine == "wikipedia" || res.Engine == "wikidata" {
+			if extract, thumb := fetchWikipediaExtract(res.Title); extract != "" {
+				view.InfoboxTitle = res.Title
+				view.InfoboxExtract = extract
+				view.InfoboxURL = res.URL
+				view.InfoboxThumbnail = thumb
+				view.InfoboxEngine = res.Engine
+			}
+			break
+		}
+	}
+
 	s.render(w, r, "results.html", view)
 }
 
@@ -351,12 +380,13 @@ func (s *Server) selectEngines(bang, query string, categories []string) []engine
 		return nil
 	}
 
+	enabled := s.cfg.EnabledEngines()
+
 	if len(categories) > 0 {
 		catSet := make(map[string]struct{}, len(categories))
 		for _, c := range categories {
 			catSet[c] = struct{}{}
 		}
-		enabled := s.cfg.EnabledEngines()
 		var out []engine.Engine
 		for _, ec := range enabled {
 			if _, ok := catSet[ec.Category]; ok {
@@ -371,7 +401,19 @@ func (s *Server) selectEngines(bang, query string, categories []string) []engine
 		return out
 	}
 
-	return s.engines
+	// Default general scope: only fast general-category engines.
+	var out []engine.Engine
+	for _, ec := range enabled {
+		if ec.Category == "general" {
+			for _, e := range s.engines {
+				if e.Name() == ec.Name {
+					out = append(out, e)
+					break
+				}
+			}
+		}
+	}
+	return out
 }
 
 func (s *Server) recoverer(next http.Handler) http.Handler {
@@ -400,4 +442,60 @@ func staticSub() fs.FS {
 		panic(err)
 	}
 	return sub
+}
+
+type wikiExtractResponse struct {
+	Query struct {
+		Pages map[string]struct {
+			Title     string `json:"title"`
+			Extract   string `json:"extract"`
+			Thumbnail struct {
+				Source string `json:"source"`
+			} `json:"thumbnail"`
+		} `json:"pages"`
+	} `json:"query"`
+}
+
+func fetchWikipediaExtract(title string) (string, string) {
+	apiURL := "https://en.wikipedia.org/w/api.php"
+	params := url.Values{
+		"action":      []string{"query"},
+		"prop":        []string{"extracts|pageimages"},
+		"exintro":     []string{"1"},
+		"explaintext": []string{"1"},
+		"format":      []string{"json"},
+		"titles":      []string{title},
+		"pithumbsize": []string{"200"},
+	}
+	fullURL := apiURL + "?" + params.Encode()
+
+	req, err := http.NewRequest(http.MethodGet, fullURL, nil)
+	if err != nil {
+		return "", ""
+	}
+	req.Header.Set("User-Agent", "SearUp/1.0 (+self-hosted metasearch)")
+
+	client := &http.Client{Timeout: 5 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		return "", ""
+	}
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if err != nil {
+		return "", ""
+	}
+
+	var data wikiExtractResponse
+	if err := json.Unmarshal(body, &data); err != nil {
+		return "", ""
+	}
+
+	for _, page := range data.Query.Pages {
+		if page.Extract != "" {
+			return page.Extract, page.Thumbnail.Source
+		}
+	}
+	return "", ""
 }

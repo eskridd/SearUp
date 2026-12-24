@@ -3,6 +3,7 @@ package engine
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -111,5 +112,30 @@ func TestDedupeKeyNormalisesCaseAndTrailingSlash(t *testing.T) {
 	b := dedupeKey("https://example.com/a/b?x=1&x=2")
 	if a != b {
 		t.Fatalf("expected equal keys, got %q and %q", a, b)
+	}
+}
+
+func TestTruncateSnippetWordBoundary(t *testing.T) {
+	short := "Short snippet."
+	if got := truncateSnippet(short); got != short {
+		t.Fatalf("expected unchanged, got %q", got)
+	}
+
+	long := strings.Repeat("word ", 50)
+	got := truncateSnippet(long)
+	if len(got) > 222 {
+		t.Fatalf("truncated too long: %d bytes", len(got))
+	}
+	if strings.HasSuffix(got, " ") {
+		t.Fatalf("should not end with space: %q", got)
+	}
+	if !strings.HasSuffix(got, "…") {
+		t.Fatalf("should end with ellipsis: %q", got)
+	}
+
+	// Exact boundary fits within limit
+	exact := strings.Repeat("a", 220)
+	if got := truncateSnippet(exact); got != exact {
+		t.Fatalf("expected unchanged, got %q", got)
 	}
 }

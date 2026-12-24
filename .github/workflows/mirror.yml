@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   mirror:
+    if: github.server_url == 'https://github.com' && github.repository == 'eskridd/SearUp'
     runs-on: ubuntu-latest
     env:
       TANGLED_KEY: ${{ secrets.TANGLED_SSH_KEY }}

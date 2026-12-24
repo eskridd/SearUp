@@ -9,16 +9,25 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="/">SearUp</a>
+    <div class="header-inner">
+      <a class="brand" href="/">SearUp</a>
+      <form class="search-form" action="/search" method="get" role="search">
+        <input id="q" name="q" type="search" value="{{.Query}}" autocomplete="off" maxlength="500" required autofocus>
+        <button type="submit">Search</button>
+      </form>
+      <nav class="category-tabs">
+        <a class="tab{{if eq .Selected ""}} tab-active{{end}}" href="/search">All</a>
+        <a class="tab{{if eq .Selected "general"}} tab-active{{end}}" href="/search?categories=general">General</a>
+        <a class="tab{{if eq .Selected "images"}} tab-active{{end}}" href="/search?categories=images">Images</a>
+        <a class="tab{{if eq .Selected "it"}} tab-active{{end}}" href="/search?categories=it">IT</a>
+        <a class="tab{{if eq .Selected "science"}} tab-active{{end}}" href="/search?categories=science">Science</a>
+        <a class="tab{{if eq .Selected "books"}} tab-active{{end}}" href="/search?categories=books">Books</a>
+        <a class="tab{{if eq .Selected "music"}} tab-active{{end}}" href="/search?categories=music">Music</a>
+      </nav>
+    </div>
   </header>
 
   <main class="container">
-    <form class="search-form" action="/search" method="get" role="search">
-      <label class="sr-only" for="q">Search query</label>
-      <input id="q" name="q" type="search" value="{{.Query}}" autocomplete="off" maxlength="500" required autofocus>
-      <button type="submit">Search</button>
-    </form>
-
     {{if .Error}}
     <div class="notice notice-error" role="alert">
       <p>{{.Error}}</p>
@@ -26,32 +35,73 @@
     {{end}}
 
     {{if .HasResults}}
-    <p class="result-meta">{{len .Results}} results in {{.ElapsedStr}}</p>
+    <div class="result-meta">
+      <span>{{len .Results}} results in {{.ElapsedStr}}</span>
+      {{if .Failures}}<span class="muted">· {{len .Failures}} engine(s) timed out</span>{{end}}
+    </div>
 
-    <ol class="results">
-      {{range .Results}}
-      <li class="result">
-        <a class="result-title" href="{{.URL}}" rel="noopener noreferrer">{{.Title}}</a>
-        <a class="result-url" href="{{.URL}}" rel="noopener noreferrer">{{.URL}}</a>
-        {{if .Snippet}}<p class="result-snippet">{{.Snippet}}</p>{{end}}
-        <p class="result-engine">{{.Engine}}</p>
-      </li>
+    <div class="results-layout">
+      <div class="results-main">
+        {{if eq .Selected "images"}}
+        <div class="image-grid">
+          {{range .Results}}
+          <div class="image-card">
+            {{if .Thumbnail}}
+            <a href="{{.URL}}" rel="noopener noreferrer" class="image-link">
+              <img src="{{.Thumbnail}}" alt="{{.Title}}" loading="lazy" class="image-thumb">
+            </a>
+            {{end}}
+            <a href="{{.URL}}" rel="noopener noreferrer" class="image-title">{{.Title}}</a>
+            <p class="image-source">{{.Engine}}</p>
+          </div>
+          {{end}}
+        </div>
+        {{else}}
+        <ol class="results">
+          {{range .Results}}
+          <li class="result">
+            <a class="result-title" href="{{.URL}}" rel="noopener noreferrer">{{.Title}}</a>
+            <a class="result-url" href="{{.URL}}" rel="noopener noreferrer">{{.URL}}</a>
+            {{if .Snippet}}<p class="result-snippet">{{.Snippet}}</p>{{end}}
+            <span class="engine-pill">{{.Engine}}</span>
+          </li>
+          {{end}}
+        </ol>
+        {{end}}
+      </div>
+
+      {{if .InfoboxTitle}}
+      <aside class="infobox">
+        <div class="infobox-header">{{.InfoboxTitle}}</div>
+        {{if .InfoboxThumbnail}}
+        <img src="{{.InfoboxThumbnail}}" alt="{{.InfoboxTitle}}" class="infobox-thumb" loading="lazy">
+        {{end}}
+        <p class="infobox-extract">{{.InfoboxExtract}}</p>
+        {{if .InfoboxURL}}
+        <a href="{{.InfoboxURL}}" class="infobox-link">Read on {{.InfoboxEngine}}</a>
+        {{end}}
+      </aside>
       {{end}}
-    </ol>
+
+      {{if .Failures}}
+      <details class="failures">
+        <summary>Engines that did not answer ({{len .Failures}})</summary>
+        <ul>
+          {{range .Failures}}<li>{{.}}</li>{{end}}
+        </ul>
+      </details>
+      {{end}}
+    </div>
+
     {{else if not .Error}}
     <div class="notice notice-info" role="status">
       <p>No results for that query.</p>
     </div>
     {{end}}
-
-    {{if .Failures}}
-    <details class="failures">
-      <summary>Engines that did not answer ({{len .Failures}})</summary>
-      <ul>
-        {{range .Failures}}<li>{{.}}</li>{{end}}
-      </ul>
-    </details>
-    {{end}}
   </main>
+
+  <footer class="site-footer">
+    <p><a href="/engines">Engines</a> &middot; <a href="https://eskridd.github.io/SearUp/">Docs</a> &middot; <a href="LICENSE">MIT License</a></p>
+  </footer>
 </body>
 </html>

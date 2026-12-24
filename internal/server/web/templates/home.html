@@ -20,14 +20,19 @@
       <button type="submit">Search</button>
     </form>
 
-    {{if .Engines}}
-    <p class="engine-list">{{range $i, $e := .Engines}}{{if $i}} &middot; {{end}}{{$e}}{{end}}</p>
-    {{end}}
+    <div class="category-chips">
+      <a class="chip{{if eq .Selected ""}} chip-active{{end}}" href="/search">All</a>
+      <a class="chip{{if eq .Selected "general"}} chip-active{{end}}" href="/search?categories=general">General</a>
+      <a class="chip{{if eq .Selected "it"}} chip-active{{end}}" href="/search?categories=it">IT</a>
+      <a class="chip{{if eq .Selected "science"}} chip-active{{end}}" href="/search?categories=science">Science</a>
+      <a class="chip{{if eq .Selected "images"}} chip-active{{end}}" href="/search?categories=images">Images</a>
+      <a class="chip{{if eq .Selected "books"}} chip-active{{end}}" href="/search?categories=books">Books</a>
+      <a class="chip{{if eq .Selected "music"}} chip-active{{end}}" href="/search?categories=music">Music</a>
+    </div>
   </main>
 
   <footer class="site-footer">
-    <p><a href="/search?categories=it">IT</a> &middot; <a href="/search?categories=science">Science</a> &middot; <a href="/search?categories=books">Books</a> &middot; <a href="/search?categories=images">Images</a> &middot; <a href="/search?categories=music">Music</a></p>
-    <p>SearUp is free software under the MIT License.</p>
+    <p><a href="/engines">Engines</a> &middot; <a href="https://eskridd.github.io/SearUp/">Docs</a> &middot; <a href="LICENSE">MIT License</a></p>
   </footer>
 </body>
 </html>

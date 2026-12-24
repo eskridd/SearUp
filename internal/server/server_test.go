@@ -49,10 +49,14 @@ func (s *stubEngine) Search(ctx context.Context, query string) ([]models.SearchR
 func newTestServer(t *testing.T, engines ...engine.Engine) http.Handler {
 	engine.ResetCache()
 	t.Helper()
+	cfgEngines := make([]config.EngineConfig, 0, len(engines))
+	for _, e := range engines {
+		cfgEngines = append(cfgEngines, config.EngineConfig{Name: e.Name(), Enabled: true, Category: "general"})
+	}
 	cfg := config.Config{
 		Port:         "8080",
 		QueryTimeout: 3 * time.Second,
-		Engines:      []config.EngineConfig{{Name: "stub", Enabled: true}},
+		Engines:      cfgEngines,
 	}
 	srv, err := New(cfg, engines, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {

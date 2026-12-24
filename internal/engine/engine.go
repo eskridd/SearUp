@@ -62,7 +62,8 @@ type Result struct {
 }
 
 type Options struct {
-	Budget time.Duration
+	Budget  time.Duration
+	Weights map[string]float64
 }
 
 type cacheEntry struct {
@@ -172,7 +173,7 @@ func RunAll(ctx context.Context, engines []Engine, query string, opts Options, c
 
 	started := time.Now()
 	hardDeadline := started.Add(4 * time.Second)
-	softWait := started.Add(1800 * time.Millisecond)
+	softWait := started.Add(1500 * time.Millisecond)
 
 	runCtx, cancel := context.WithTimeout(ctx, opts.Budget)
 	defer cancel()
@@ -266,8 +267,16 @@ func RunAll(ctx context.Context, engines []Engine, query string, opts Options, c
 	response.HasResults = len(response.Results) > 0
 
 	// Apply weights: sort by weight desc, then score desc, then title
+	weights := opts.Weights
+	if weights == nil {
+		weights = map[string]float64{}
+	}
 	sort.SliceStable(response.Results, func(i, j int) bool {
-		// We don't have per-result weight here; sort by score then title
+		wi := weights[response.Results[i].Engine]
+		wj := weights[response.Results[j].Engine]
+		if wi != wj {
+			return wi > wj
+		}
 		if response.Results[i].Score != response.Results[j].Score {
 			return response.Results[i].Score > response.Results[j].Score
 		}

@@ -60,7 +60,7 @@ engines:
 
   - name: "wikidata"
     driver: "json_api"
-    category: "files"
+    category: "general"
     bang: '!wd'
     base_url: "https://www.wikidata.org/"
     query_param: "search"

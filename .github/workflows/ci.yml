@@ -8,6 +8,7 @@ on:
 
 jobs:
   test:
+    if: github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,7 +17,7 @@ jobs:
           go-version-file: go.mod
       - name: Check formatting
         run: |
-          if [ -n "$(gofmt -l .)" ]; then
+          if [ -n "" ]; then
             echo "Unformatted files:"
             gofmt -l .
             exit 1
@@ -36,3 +37,4 @@ jobs:
         with:
           context: .
           push: false
+

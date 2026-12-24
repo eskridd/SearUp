@@ -58,7 +58,7 @@ const userAgent = "SearUp/1.0 (+self-hosted metasearch)"
 
 var sharedTransport = &http.Transport{
 	MaxIdleConns:        100,
-	MaxIdleConnsPerHost: 10,
+	MaxIdleConnsPerHost: 32,
 	IdleConnTimeout:     90 * time.Second,
 	ForceAttemptHTTP2:   true,
 }
