@@ -17,12 +17,10 @@
       </form>
       <nav class="category-tabs">
         <a class="tab{{if eq .Selected ""}} tab-active{{end}}" href="/search">All</a>
-        <a class="tab{{if eq .Selected "general"}} tab-active{{end}}" href="/search?categories=general">General</a>
         <a class="tab{{if eq .Selected "images"}} tab-active{{end}}" href="/search?categories=images">Images</a>
-        <a class="tab{{if eq .Selected "it"}} tab-active{{end}}" href="/search?categories=it">IT</a>
-        <a class="tab{{if eq .Selected "science"}} tab-active{{end}}" href="/search?categories=science">Science</a>
-        <a class="tab{{if eq .Selected "books"}} tab-active{{end}}" href="/search?categories=books">Books</a>
-        <a class="tab{{if eq .Selected "music"}} tab-active{{end}}" href="/search?categories=music">Music</a>
+        <a class="tab{{if eq .Selected "videos"}} tab-active{{end}}" href="/search?categories=videos">Videos</a>
+        <a class="tab{{if eq .Selected "news"}} tab-active{{end}}" href="/search?categories=news">News</a>
+        <a class="tab{{if eq .Selected "files"}} tab-active{{end}}" href="/search?categories=files">Files</a>
       </nav>
     </div>
   </header>
@@ -105,6 +103,7 @@
   </footer>
 <script>function toggleTheme(){var t=document.documentElement.dataset.theme||"auto";var n=t==="dark"?"light":"dark";document.documentElement.dataset.theme=n;localStorage.setItem("theme",n);}document.documentElement.dataset.theme=localStorage.getItem("theme")||"auto";</script><script>var q=document.getElementById("q").value;if(q){document.querySelectorAll(".result-snippet").forEach(function(e){var t=e.textContent;var re=new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\</body>")+")","gi");e.innerHTML=t.replace(re,"<mark>$1</mark>");});}</script></body>
 </html>
+
 
 
 

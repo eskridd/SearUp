@@ -586,7 +586,7 @@ a:hover {
   --accent-light: #dddaec;
 }
 
-.theme-toggle {
+.theme-toggle { position: fixed; top: 0.75rem; right: 1rem; z-index: 200;
   min-height: 32px;
   padding: 0 0.75rem;
   font-size: 0.8rem;
@@ -597,4 +597,5 @@ a:hover {
   cursor: pointer;
   margin-left: auto;
 }
+
 
