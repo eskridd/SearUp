@@ -3,6 +3,13 @@
 Privacy-respecting, self-hosted metasearch engine
 
 <p align="center">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Magnifying_glass_01.svg/128px-Magnifying_glass_01.svg.png" alt="SearUp magnifying glass" width="96" />
+</p>
+
+> **NO AI </> 100% Human-Written Code**
+> SearUp does not use, integrate, or ship any AI features, LLM summaries, or AI-generated code. Pure web results, zero tracking, zero ads, no AI.
+
+<p align="center">
   <img alt="Status: Early Development" src="https://img.shields.io/badge/status-early%20development-orange" />
   <a href="https://github.com/eskridd/SearUp/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/eskridd/SearUp/actions/workflows/ci.yml/badge.svg" /></a>
   <a href="https://github.com/eskridd/SearUp/releases"><img alt="Release" src="https://img.shields.io/github/v/release/eskridd/SearUp" /></a>
