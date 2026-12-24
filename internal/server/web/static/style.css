@@ -77,7 +77,7 @@ a:hover {
   flex-wrap: wrap;
 }
 
-.site-header .brand { display: flex; align-items: center; gap: 0.5rem; `n}\n\n.site-header .brand-icon { width: 28px; height: 28px; }`n`n.site-header .brand {
+.site-header .brand { display: flex; align-items: center; gap: 0.5rem; }`n`n.site-header .brand-icon { width: 24px; height: 24px; }`n`n.site-header .brand {
   font-weight: 700;
   font-size: 1.25rem;
   color: var(--accent);
@@ -536,4 +536,14 @@ a:hover {
 
 .muted {
   color: var(--muted);
+}
+
+
+.hero .search-form {
+  margin: 0 auto 1.5rem;
+  max-width: 560px;
+}
+
+.hero .category-chips {
+  justify-content: center;
 }
