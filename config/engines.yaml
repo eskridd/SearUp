@@ -17,7 +17,7 @@
 # with !bang (for example "!w python" searches only Wikipedia).
 
 port: "8080"
-query_timeout: "15s"
+query_timeout: "8s"
 secret_key: ""
 
 engines:
@@ -28,7 +28,7 @@ engines:
     bang: '!ddg'
     base_url: "https://html.duckduckgo.com/html/"
     query_param: "q"
-    timeout: "8s"
+    timeout: "5s"
     result_limit: 10
     enabled: true
     settings:
@@ -47,7 +47,7 @@ engines:
     bang: '!w'
     base_url: "https://en.wikipedia.org/"
     query_param: "search"
-    timeout: "8s"
+    timeout: "5s"
     result_limit: 10
     enabled: true
     settings:
@@ -61,7 +61,7 @@ engines:
     bang: '!wikt'
     base_url: "https://en.wiktionary.org/"
     query_param: "search"
-    timeout: "8s"
+    timeout: "5s"
     result_limit: 10
     enabled: true
     settings:
@@ -75,7 +75,7 @@ engines:
     bang: '!arxiv'
     base_url: "https://export.arxiv.org/api/"
     query_param: "search_query"
-    timeout: "10s"
+    timeout: "5s"
     result_limit: 10
     enabled: true
     settings:
@@ -88,7 +88,7 @@ engines:
     bang: '!ol'
     base_url: "https://openlibrary.org/"
     query_param: "q"
-    timeout: "10s"
+    timeout: "5s"
     result_limit: 10
     enabled: true
     settings:
@@ -107,7 +107,7 @@ engines:
     bang: '!hn'
     base_url: "https://hn.algolia.com/"
     query_param: "query"
-    timeout: "8s"
+    timeout: "5s"
     result_limit: 10
     enabled: true
     settings:
@@ -126,7 +126,7 @@ engines:
     bang: '!so'
     base_url: "https://api.stackexchange.com/"
     query_param: "q"
-    timeout: "10s"
+    timeout: "5s"
     result_limit: 10
     enabled: true
     settings:
@@ -144,7 +144,7 @@ engines:
     bang: '!crates'
     base_url: "https://crates.io/"
     query_param: "q"
-    timeout: "10s"
+    timeout: "5s"
     result_limit: 10
     enabled: true
     settings:
@@ -162,7 +162,7 @@ engines:
     bang: '!go'
     base_url: "https://pkg.go.dev/"
     query_param: "q"
-    timeout: "10s"
+    timeout: "5s"
     result_limit: 10
     enabled: true
     settings:
@@ -181,7 +181,7 @@ engines:
     bang: '!mdn'
     base_url: "https://developer.mozilla.org/"
     query_param: "q"
-    timeout: "10s"
+    timeout: "5s"
     result_limit: 10
     enabled: true
     settings:
@@ -200,7 +200,7 @@ engines:
     bang: '!commons'
     base_url: "https://commons.wikimedia.org/"
     query_param: "search"
-    timeout: "10s"
+    timeout: "5s"
     result_limit: 10
     enabled: true
     settings:
@@ -219,7 +219,7 @@ engines:
     bang: '!mb'
     base_url: "https://musicbrainz.org/"
     query_param: "query"
-    timeout: "10s"
+    timeout: "5s"
     result_limit: 10
     enabled: true
     settings:
@@ -238,7 +238,7 @@ engines:
     bang: '!wd'
     base_url: "https://www.wikidata.org/"
     query_param: "search"
-    timeout: "10s"
+    timeout: "5s"
     result_limit: 10
     enabled: true
     settings:
@@ -257,7 +257,7 @@ engines:
     bang: '!gh'
     base_url: "https://api.github.com/"
     query_param: "q"
-    timeout: "10s"
+    timeout: "5s"
     result_limit: 10
     enabled: false
     disabled: true
@@ -280,7 +280,7 @@ engines:
     bang: '!g'
     base_url: "https://www.google.com/"
     query_param: "q"
-    timeout: "8s"
+    timeout: "5s"
     result_limit: 10
     enabled: false
     disabled: true
@@ -300,7 +300,7 @@ engines:
     bang: '!brave'
     base_url: "https://search.brave.com/"
     query_param: "q"
-    timeout: "10s"
+    timeout: "5s"
     result_limit: 10
     enabled: false
     disabled: true
@@ -316,3 +316,4 @@ engines:
       headers:
         Accept: "application/json"
         X-Subscription-Token: ""
+

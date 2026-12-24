@@ -20,6 +20,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up SSH agent for Tangled
+        if: ${{ secrets.TANGLED_SSH_KEY != '' }}
         uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.TANGLED_SSH_KEY }}
@@ -32,10 +33,15 @@ jobs:
           CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
 
       - name: Add Tangled remote
+        if: ${{ secrets.TANGLED_SSH_KEY != '' }}
         # Verify the exact SSH clone URL on the Tangled repository page before relying on this.
         run: git remote add tangled git@tangled.org:rage.tngl.sh
 
-      - name: Push branches and tags
+      - name: Push branches and tags to Codeberg
         run: |
           git push --prune codeberg "refs/heads/*:refs/heads/*" "refs/tags/*:refs/tags/*"
+
+      - name: Push branches and tags to Tangled
+        if: ${{ secrets.TANGLED_SSH_KEY != '' }}
+        run: |
           git push --prune tangled "refs/heads/*:refs/heads/*" "refs/tags/*:refs/tags/*"
