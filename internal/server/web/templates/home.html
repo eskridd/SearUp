@@ -7,11 +7,13 @@
   <meta name="description" content="Privacy-respecting, self-hosted metasearch engine.">
   <link rel="icon" href="https://raw.githubusercontent.com/eskridd/assets5b/main/icon.ico">
   <link rel="stylesheet" href="/static/style.css">
-<script>document.documentElement.dataset.theme=localStorage.getItem("theme")||"auto";</script></head>
+  <script>document.documentElement.dataset.theme=localStorage.getItem("theme")||"auto";</script>
+</head>
 <body>
   <header class="site-header">
     <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="24" height="24" class="brand-icon"> SearUp</a>
-  <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">Theme</button></header>
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">Theme</button>
+  </header>
 
   <main class="container hero">
     <p class="hero-sub">Privacy-respecting, self-hosted metasearch.</p>
@@ -32,24 +34,18 @@
     </details>
 
     <div class="category-chips">
-      <a class="chip" href="/search?categories=general">General</a>
-      <a class="chip" href="/search?categories=it">IT</a>
-      <a class="chip" href="/search?categories=science">Science</a>
       <a class="chip" href="/search?categories=images">Images</a>
-      <a class="chip" href="/search?categories=books">Books</a>
-      <a class="chip" href="/search?categories=music">Music</a>
-      <a class="chip" href="/search?categories=news">News</a>
       <a class="chip" href="/search?categories=videos">Videos</a>
+      <a class="chip" href="/search?categories=news">News</a>
+      <a class="chip" href="/search?categories=files">Files</a>
+      <a class="chip" href="/search?categories=maps">Maps</a>
+      <a class="chip" href="/search?categories=dictionaries">Dictionaries</a>
     </div>
   </main>
 
   <footer class="site-footer">
     <p><a href="/engines">Engines</a> &middot; <a href="https://eskridd.github.io/SearUp/">Docs</a> &middot; <a href="LICENSE">MIT License</a></p>
   </footer>
-<script>function toggleTheme(){var t=document.documentElement.dataset.theme||"auto";var n=t==="dark"?"light":"dark";document.documentElement.dataset.theme=n;localStorage.setItem("theme",n);}</script></body>
+  <script>function toggleTheme(){var t=document.documentElement.dataset.theme||"auto";var n=t==="dark"?"light":"dark";document.documentElement.dataset.theme=n;localStorage.setItem("theme",n);}</script>
+</body>
 </html>
-
-
-
-
-
