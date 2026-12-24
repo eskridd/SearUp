@@ -5,9 +5,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"io"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
 
@@ -115,14 +117,15 @@ func (d *Driver) Search(ctx context.Context, query string) ([]models.SearchResul
 
 	results := make([]models.SearchResult, 0, len(raw.Query.Search))
 	for _, item := range raw.Query.Search {
-		title := strings.TrimSpace(item.Title)
+		title := html.UnescapeString(stripTags(item.Title))
+		snippet := html.UnescapeString(stripTags(item.Snippet))
 		if title == "" {
 			continue
 		}
 		results = append(results, models.SearchResult{
-			Title:   title,
+			Title:   strings.TrimSpace(title),
 			URL:     pageURL(d.cfg.BaseURL, item.PageID),
-			Snippet: stripHTML(item.Snippet),
+			Snippet: strings.TrimSpace(snippet),
 			Engine:  d.cfg.Name,
 		})
 	}
@@ -138,13 +141,10 @@ func pageURL(base string, pageID int) string {
 	return u.String()
 }
 
-func stripHTML(s string) string {
-	return strings.Map(func(r rune) rune {
-		if r == '<' || r == '>' {
-			return -1
-		}
-		return r
-	}, s)
+var tagRe = regexp.MustCompile(`<[^>]*>`)
+
+func stripTags(s string) string {
+	return tagRe.ReplaceAllString(s, "")
 }
 
 type HTTPError struct {

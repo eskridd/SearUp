@@ -26,7 +26,7 @@
     {{end}}
 
     {{if .HasResults}}
-    <p class="result-meta">{{len .Results}} results in {{.Elapsed}}</p>
+    <p class="result-meta">{{len .Results}} results in {{.ElapsedStr}}</p>
 
     <ol class="results">
       {{range .Results}}

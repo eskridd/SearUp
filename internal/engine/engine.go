@@ -259,6 +259,7 @@ func RunAll(ctx context.Context, engines []Engine, query string, opts Options, c
 				continue
 			}
 			seen[key] = struct{}{}
+			result.Snippet = truncateSnippet(result.Snippet)
 			response.Results = append(response.Results, result)
 		}
 	}
@@ -275,6 +276,18 @@ func RunAll(ctx context.Context, engines []Engine, query string, opts Options, c
 
 	globalCache.set(key, response)
 	return response
+}
+
+func truncateSnippet(s string) string {
+	s = strings.Join(strings.Fields(s), " ")
+	if len(s) <= 220 {
+		return s
+	}
+	cut := s[:220]
+	if idx := strings.LastIndex(cut, " "); idx > 0 {
+		cut = cut[:idx]
+	}
+	return cut + "…"
 }
 
 func dedupeKey(rawURL string) string {

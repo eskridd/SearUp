@@ -66,6 +66,7 @@ type searchView struct {
 	HasResults bool
 	Error      string
 	Elapsed    time.Duration
+	ElapsedStr string
 	Engines    []string
 	Categories []string
 	Selected   string
@@ -238,6 +239,10 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	response := engine.RunAll(r.Context(), engines, query, engine.Options{Budget: s.cfg.QueryTimeout}, categories, bang)
+	elapsedStr := fmt.Sprintf("%d ms", response.Elapsed.Milliseconds())
+	if response.Elapsed >= time.Second {
+		elapsedStr = fmt.Sprintf("%.2f s", response.Elapsed.Seconds())
+	}
 	view := searchView{
 		Query:      rawQuery,
 		Bang:       bang,
@@ -245,6 +250,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		Failures:   response.Failures,
 		HasResults: response.HasResults,
 		Elapsed:    response.Elapsed,
+		ElapsedStr: elapsedStr,
 		Engines:    s.engineNames(),
 		Categories: s.cfg.Categories(),
 		Selected:   strings.Join(categories, ","),

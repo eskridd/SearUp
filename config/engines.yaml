@@ -224,6 +224,25 @@ engines:
         thumbnail: ""
 
   # === Images ===
+  - name: "openverse"
+    driver: "json_api"
+    category: "images"
+    bang: '!ov'
+    base_url: "https://api.openverse.org/"
+    query_param: "q"
+    timeout: "5s"
+    result_limit: 10
+    weight: 0.5
+    enabled: true
+    settings:
+      endpoint: "https://api.openverse.org/v1/images/?q={query}&page_size={limit}"
+      results_path: ".results"
+      field_mapping:
+        title: ".title"
+        url: ".url"
+        snippet: ".source"
+        thumbnail: ".thumbnail"
+
   - name: "wikimedia_commons"
     driver: "json_api"
     category: "images"
