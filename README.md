@@ -1,8 +1,4 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/eskridd/assets5b/main/grerfvx.gif" alt="Null's second Banner GIF" width="50%" />
-</p>
-
-<p align="center">
   <img src="assets/magnifying_glass.svg" alt="SearUp magnifying glass" width="96" />
 </p>
 
@@ -85,7 +81,3 @@ Codeberg and Tangled are read-only mirrors. All issues, pull requests, and discu
 - Primary https://github.com/eskridd/SearUp
 - Codeberg https://codeberg.org/vfz/SearUp
 - Tangled https://tangled.org/rage.tngl.sh/SearUp
-
-## License
-
-Licensed under the [MIT License](LICENSE). Copyright (c) 2026 eskrid.
