@@ -7,43 +7,59 @@
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<nav class="topnav">
+<nav class="topbar">
   <span class="brand">SearUp</span>
-  <a href="index.html">Home</a>
-  <a href="install.html">Install</a>
-  <a href="configuration.html">Configuration</a>
+  <a href="index.html">Docs</a>
   <a href="engines.html">Engines</a>
-  <a href="security.html">Security</a>
   <a href="https://github.com/eskridd/SearUp">GitHub</a>
   <a href="https://codeberg.org/vfz/SearUp">Codeberg</a>
   <a href="https://tangled.org/rage.tngl.sh/SearUp">Tangled</a>
 </nav>
 <div class="layout">
   <aside class="sidebar">
-    <h3>Contents</h3>
+    <h3>Getting Started</h3>
     <ul>
-      <li><a href="index.html">Overview</a></li>
+      <li><a href="index.html">Main Page</a></li>
       <li><a href="install.html">Installation</a></li>
+    </ul>
+    <h3>Reference</h3>
+    <ul>
       <li><a href="configuration.html">Configuration</a></li>
       <li><a href="engines.html">Engines and Bangs</a></li>
+    </ul>
+    <h3>Project</h3>
+    <ul>
       <li><a href="security.html">Security and Mirroring</a></li>
+    </ul>
+    <h3>Mirrors</h3>
+    <ul>
+      <li><a href="https://codeberg.org/vfz/SearUp">Codeberg</a></li>
+      <li><a href="https://tangled.org/rage.tngl.sh/SearUp">Tangled</a></li>
     </ul>
   </aside>
   <main class="content">
     <h1>SearUp</h1>
-    <p>Privacy-respecting, self-hosted metasearch engine. Sends your query to multiple search engines and combines the results into one page. Runs on your own hardware, keeps no search history, requires no account.</p>
-    <div class="callout"><strong>NO AI</strong> SearUp does not use, integrate, or ship any AI features, LLM summaries, or AI-generated code. Pure web results, zero tracking, zero ads, no AI.</div>
-    <h2>Key features</h2>
+    <p>SearUp is a privacy-respecting, self-hosted metasearch engine. It sends your query to multiple search engines and combines the results into one page. It runs on your own hardware, keeps no search history, and requires no account.</p>
+    <div class="callout"><strong>NO AI.</strong> SearUp does not use, integrate, or ship any AI features, LLM summaries, or AI-generated code. Pure web results, zero tracking, zero ads, no AI.</div>
+    <div class="toc">
+      <strong>Contents</strong>
+      <ul>
+        <li><a href="#features">Key features</a></li>
+        <li><a href="#quick">Quick links</a></li>
+      </ul>
+    </div>
+    <h2 id="features">Key features</h2>
     <ul>
-      <li>Concurrent fan-out to 13+ engines with soft deadlines and circuit breaker.</li>
+      <li>Concurrent fan-out to 13+ engines with soft deadlines and a circuit breaker.</li>
       <li>Five generic drivers: json_api, html_css, rss_atom, mediawiki, opensearch.</li>
       <li>Bang shortcuts like !ddg, !w, !hn.</li>
       <li>In-memory TTL cache for repeat queries.</li>
       <li>Minimal zero-JavaScript HTML UI with dark and light mode.</li>
       <li>Single static Go binary, scratch Docker image.</li>
     </ul>
-    <h2>Quick links</h2>
+    <h2 id="quick">Quick links</h2>
     <p><a href="install.html">Install</a> | <a href="configuration.html">Configure</a> | <a href="engines.html">Engines</a> | <a href="security.html">Security</a></p>
+    <div class="catbox">Categories: Documentation, Configuration, Engines, Security</div>
   </main>
 </div>
 <footer>SearUp. MIT License. https://github.com/eskridd/SearUp</footer>
