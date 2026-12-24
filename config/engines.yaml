@@ -325,6 +325,7 @@ engines:
       api_url: "https://nixos.wiki/api.php"
       search_limit: 10
 
+
   # === Disabled: rate-limited / anti-bot / API key required ===
   - name: "github"
     driver: "json_api"
@@ -394,4 +395,6 @@ engines:
       headers:
         Accept: "application/json"
         X-Subscription-Token: ""
+
+
 

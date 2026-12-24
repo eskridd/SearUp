@@ -10,7 +10,7 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="28" height="28" class="brand-icon"> SearUp</a>
+      <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">Theme</button> <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="28" height="28" class="brand-icon"> SearUp</a>
       <form class="search-form" action="/search" method="get" role="search">
         <input id="q" name="q" type="search" value="{{.Query}}" autocomplete="off" maxlength="500" required autofocus>
         <button type="submit">Search</button>
@@ -103,8 +103,9 @@
   <footer class="site-footer">
     <p><a href="/engines">Engines</a> &middot; <a href="https://eskridd.github.io/SearUp/">Docs</a> &middot; <a href="LICENSE">MIT License</a></p>
   </footer>
-</body>
+<script>function toggleTheme(){var t=document.documentElement.dataset.theme||"auto";var n=t==="dark"?"light":"dark";document.documentElement.dataset.theme=n;localStorage.setItem("theme",n);}document.documentElement.dataset.theme=localStorage.getItem("theme")||"auto";</script></body>
 </html>
+
 
 
 

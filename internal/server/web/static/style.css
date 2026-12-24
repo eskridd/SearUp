@@ -559,3 +559,37 @@ a:hover {
 }
 
 
+
+[data-theme="dark"] {
+  --bg: #111111;
+  --surface: #1a1a1a;
+  --text: #eeeeee;
+  --muted: #999999;
+  --border: #333333;
+  --accent: #9b8fd4;
+  --accent-hover: #b8aee8;
+  --accent-light: #3a3a44;
+}
+
+[data-theme="light"] {
+  --bg: #ffffff;
+  --surface: #f7f7f5;
+  --text: #222222;
+  --muted: #666666;
+  --border: #dddddd;
+  --accent: #54487a;
+  --accent-hover: #6e5da0;
+  --accent-light: #dddaec;
+}
+
+.theme-toggle {
+  min-height: 32px;
+  padding: 0 0.75rem;
+  font-size: 0.8rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  margin-left: auto;
+}
