@@ -1,17 +1,21 @@
 services:
   searup:
-    build: .
-    image: searup:latest
+    image: ghcr.io/eskridd/searup:latest
+    container_name: searup
+    restart: unless-stopped
     ports:
-      - "${SEARUP_PORT:-8080}:8080"
-    environment:
-      SEARUP_PORT: "8080"
-      SEARUP_TIMEOUT: "15s"
+      - "8080:8080"
     volumes:
       - ./config/engines.yaml:/etc/searup/engines.yaml:ro
-    restart: unless-stopped
+    environment:
+      # SEARUP_TRUSTED_PROXIES: "127.0.0.1,172.16.0.0/12"
+      SEARUP_PORT: "8080"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
-      test: ["CMD", "/searup", "-healthcheck"]
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/healthz"]
       interval: 30s
       timeout: 5s
       retries: 3
+      start_period: 10s

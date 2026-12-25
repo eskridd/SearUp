@@ -16,38 +16,38 @@
 
 SearUp sends your query to multiple search engines at once, deduplicates and ranks the results, and renders them in a minimal web interface. Runs on your own hardware, keeps no search history, needs no account.
 
-## Quick start
+## Install
 
-```sh
-docker run -p 8080:8080 ghcr.io/eskridd/searup:latest
-```
-
-Or build from source (Go 1.27+):
-
-```sh
-git clone https://github.com/eskridd/SearUp.git
-cd SearUp
-CGO_ENABLED=0 go build -o searup ./cmd/searup
-./searup
-```
+- **Docker Compose:** `docker compose up -d` (see `docker-compose.yml`)
+- **Docker:** `docker run -p 8080:8080 ghcr.io/eskridd/searup:latest`
+- **Nix/NixOS:** `nix run github:eskridd/SearUp` or use `nixosModules.default`
+- **Arch:** build from `packaging/arch/PKGBUILD`
+- **Debian/Ubuntu:** `nfpm` config in `packaging/deb/nfpm.yaml`
+- **Fedora/RHEL:** use the nfpm rpm target
+- **Alpine/Gentoo (OpenRC):** `packaging/openrc/searup.initd`
+- **Gentoo (Portage):** `packaging/gentoo/searup-9999.ebuild`
+- **Windows:** download `.exe` from GitHub Releases, or `go install github.com/eskridd/SearUp/cmd/searup@latest`
+- **Build from source:** Go 1.23+, `CGO_ENABLED=0 go build -o searup ./cmd/searup`
 
 Open `http://localhost:8080`.
 
 ## Features
 
 - Concurrent fan-out to 17+ engines with 1.5s soft / 4s hard deadlines
+- Consensus ranking with merged engine badges
 - Five generic drivers: `json_api`, `html_css`, `rss_atom`, `mediawiki`, `opensearch`
 - Bang shortcuts: `!ddg`, `!w`, `!hn`, `!arch`, `!gentoo`, `!nixos`, and more
 - In-memory TTL cache (5 min, 500 entries)
 - Wikipedia/Wikidata infobox sidebar on results
 - Responsive image grid for image searches
-- Dark and light themes
-- Single static binary, scratch Docker image
-- Strict CSP, rate limiting, trusted proxy support
+- Dark and light themes, autocomplete, pagination, instant-answer calculator
+- Single static binary, Docker image
+- Strict CSP (`script-src 'self'`), rate limiting, trusted proxy support
+- OpenSearch descriptor, PWA manifest, `/metrics`, `/healthz`, `/robots.txt`
 
 ## Configuration
 
-Engines are defined in [`config/engines.yaml`](config/engines.yaml). Override at runtime:
+Engines are defined in `config/engines.yaml`. Override at runtime:
 
 | Variable | Default | Description |
 | --- | --- | --- |

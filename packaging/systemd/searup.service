@@ -1,0 +1,19 @@
+[Unit]
+Description=SearUp metasearch engine
+After=network.target
+
+[Service]
+Type=simple
+User=searup
+Group=searup
+ExecStart=/usr/local/bin/searup -config /etc/searup/engines.yaml
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+DynamicUser=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,16 @@
+name: searup
+arch: amd64
+platform: linux
+version: 0.4.0
+section: web
+priority: optional
+maintainer: eskrid <eskridd@users.noreply.github.com>
+description: Privacy-respecting self-hosted metasearch engine
+license: MIT
+contents:
+  - src: ./searup
+    dst: /usr/local/bin/searup
+  - src: ./config/engines.yaml
+    dst: /etc/searup/engines.yaml
+  - src: ./packaging/systemd/searup.service
+    dst: /lib/systemd/system/searup.service

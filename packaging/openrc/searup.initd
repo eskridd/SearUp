@@ -1,0 +1,14 @@
+#!/sbin/openrc-run
+
+name="searup"
+description="SearUp metasearch engine"
+command="/usr/local/bin/searup"
+command_args="-config /etc/searup/engines.yaml"
+command_user="searup:searup"
+pidfile="/run/${RC_SVCNAME}.pid"
+command_background="yes"
+
+depend() {
+  need net
+  after firewall
+}

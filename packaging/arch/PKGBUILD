@@ -1,0 +1,23 @@
+# Maintainer: eskrid <eskridd@users.noreply.github.com>
+pkgname=searup
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Privacy-respecting self-hosted metasearch engine"
+arch=('x86_64' 'aarch64')
+url="https://github.com/eskridd/SearUp"
+license=('MIT')
+makedepends=('go')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "$srcdir/SearUp-$pkgver"
+  CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o searup ./cmd/searup
+}
+
+package() {
+  cd "$srcdir/SearUp-$pkgver"
+  install -Dm755 searup "$pkgdir/usr/local/bin/searup"
+  install -Dm644 config/engines.yaml "$pkgdir/etc/searup/engines.yaml"
+  install -Dm644 packaging/systemd/searup.service "$pkgdir/usr/lib/systemd/system/searup.service"
+}
