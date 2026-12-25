@@ -86,6 +86,10 @@ CLI flags: `-config`, `-addr`, `-trusted-proxies`, `-healthcheck`, `-version`.
 - [Performance](docs/performance.md)
 - [Troubleshooting](docs/troubleshooting.md)
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [AI_POLICY.md](AI_POLICY.md).
+
 ## Mirrors
 
 Codeberg and Tangled are read-only mirrors. Issues and PRs go to GitHub only.

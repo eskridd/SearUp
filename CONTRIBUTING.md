@@ -1,5 +1,7 @@
 # Contributing
 
+Read and follow [AI_POLICY.md](AI_POLICY.md) before contributing.
+
 Codeberg (https://codeberg.org/vfz/SearUp) and Tangled (https://tangled.org/rage.tngl.sh/searup) are read-only mirrors. All issues, pull requests and discussions go to GitHub (https://github.com/eskridd/SearUp) only. to Searup
 
 ## Where issues and pull requests go
