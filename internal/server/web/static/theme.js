@@ -72,7 +72,7 @@ document.addEventListener("keydown", function (e) {
   var box = document.createElement("ul");
   box.className = "autocomplete";
   box.style.display = "none";
-  q.parentNode.appendChild(box);
+  q.parentNode.style.position = "relative"; q.parentNode.appendChild(box);
   var t;
   q.addEventListener("input", function () {
     clearTimeout(t);
@@ -94,3 +94,4 @@ document.addEventListener("keydown", function (e) {
   });
   document.addEventListener("click", function (e) { if (e.target !== q) box.style.display = "none"; });
 })();
+

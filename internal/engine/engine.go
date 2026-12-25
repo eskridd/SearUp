@@ -260,12 +260,22 @@ func RunAll(ctx context.Context, engines []Engine, query string, opts Options, c
 			result.Engines = []string{result.Engine}
 			if idx, ok := seen[key]; ok {
 				existing := &response.Results[idx]
-				existing.Engines = append(existing.Engines, result.Engine)
-				w := opts.Weights[result.Engine]
-				if w == 0 {
-					w = 1
+				// avoid duplicate engine badges
+				dup := false
+				for _, e := range existing.Engines {
+					if e == result.Engine {
+						dup = true
+						break
+					}
 				}
-				existing.Score += w + 0.5
+				if !dup {
+					existing.Engines = append(existing.Engines, result.Engine)
+					w := opts.Weights[result.Engine]
+					if w == 0 {
+						w = 1
+					}
+					existing.Score += w + 0.5
+				}
 				continue
 			}
 			w := opts.Weights[result.Engine]
@@ -284,9 +294,31 @@ func RunAll(ctx context.Context, engines []Engine, query string, opts Options, c
 	if weights == nil {
 		weights = map[string]float64{}
 	}
+	weightOf := func(r models.SearchResult) float64 {
+		total := 0.0
+		for _, e := range r.Engines {
+			w := weights[e]
+			if w == 0 {
+				w = 1
+			}
+			total += w
+		}
+		if total == 0 {
+			w := weights[r.Engine]
+			if w == 0 {
+				w = 1
+			}
+			total = w
+		}
+		return total
+	}
 	sort.SliceStable(response.Results, func(i, j int) bool {
 		if response.Results[i].Score != response.Results[j].Score {
 			return response.Results[i].Score > response.Results[j].Score
+		}
+		wi, wj := weightOf(response.Results[i]), weightOf(response.Results[j])
+		if wi != wj {
+			return wi > wj
 		}
 		return response.Results[i].Title < response.Results[j].Title
 	})

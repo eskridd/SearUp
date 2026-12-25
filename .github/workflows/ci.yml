@@ -17,7 +17,7 @@ jobs:
           go-version-file: go.mod
       - name: Check formatting
         run: |
-          if [ -n "" ]; then
+          if [ -n "$(gofmt -l .)" ]; then
             echo "Unformatted files:"
             gofmt -l .
             exit 1
