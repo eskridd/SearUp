@@ -186,12 +186,12 @@ func TestHealthzJSON(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d", rec.Code)
 	}
-	var payload map[string]string
+	var payload map[string]interface{}
 	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
 		t.Fatalf("invalid json: %v", err)
 	}
 	if payload["status"] != "ok" {
-		t.Errorf("status field = %q", payload["status"])
+		t.Errorf("status field = %v", payload["status"])
 	}
 }
 

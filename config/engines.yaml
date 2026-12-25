@@ -44,6 +44,15 @@ engines:
         thumbnail: ""
       url_attribute: "href"
 
+  # Mojeek (requires API key: set MOJEEK_API_KEY; enable manually)
+  # - name: "mojeek"
+  #   driver: "json_api"
+  #   category: "general"
+  #   enabled: false
+  #   api_key_env: "MOJEEK_API_KEY"
+  #   settings:
+  #     endpoint: "https://api.mojeek.com/search?q={query}&fmt=json"
+
   - name: "wikipedia"
     driver: "mediawiki"
     category: "general"

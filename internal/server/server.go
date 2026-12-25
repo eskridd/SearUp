@@ -397,9 +397,15 @@ func (s *Server) handleRobots(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
+	status := "ok"
+	if len(s.engines) == 0 {
+		status = "degraded"
+		w.WriteHeader(http.StatusServiceUnavailable)
+	} else {
+		w.WriteHeader(http.StatusOK)
+	}
 	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	_, _ = w.Write([]byte(`{"status":"ok"}`))
+	fmt.Fprintf(w, `{"status":"%s","engines":%d}`, status, len(s.engines))
 }
 
 func (s *Server) handleFavicon(w http.ResponseWriter, r *http.Request) {

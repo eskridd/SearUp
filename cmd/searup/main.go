@@ -44,7 +44,14 @@ func run() error {
 		return nil
 	}
 
-	log := slog.New(slog.NewTextHandler(os.Stdout, nil))
+	var logOut *os.File = os.Stdout
+	if v := os.Getenv("SEARUP_LOG_FILE"); v != "" {
+		f, err := os.OpenFile(v, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+		if err == nil {
+			logOut = f
+		}
+	}
+	log := slog.New(slog.NewTextHandler(logOut, nil))
 
 	cfg, err := config.Load(*configPath)
 	if err != nil {
