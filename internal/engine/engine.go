@@ -4,9 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"html"
 	"io"
 	"net/http"
 	"net/url"
+	"regexp"
 	"sort"
 	"strings"
 	"sync"
@@ -327,7 +329,10 @@ func RunAll(ctx context.Context, engines []Engine, query string, opts Options, c
 	return response
 }
 
+var htmlTagRe = regexp.MustCompile(`<[^>]*>`)
+
 func truncateSnippet(s string) string {
+	s = html.UnescapeString(htmlTagRe.ReplaceAllString(s, ""))
 	s = strings.Join(strings.Fields(s), " ")
 	runes := []rune(s)
 	if len(runes) <= 220 {
