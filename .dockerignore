@@ -1,0 +1,8 @@
+searup
+searup.exe
+searup.exe~
+*.test
+.git
+docs
+packaging
+nix
