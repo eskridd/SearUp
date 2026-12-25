@@ -64,3 +64,33 @@ document.addEventListener("keydown", function (e) {
   if (e.key === "/") { e.preventDefault(); var q = document.getElementById("q"); if (q) q.focus(); }
   if (e.key === "Escape") { var q = document.getElementById("q"); if (q) { q.value = ""; q.blur(); } }
 });
+
+// Autocomplete
+(function () {
+  var q = document.getElementById("q");
+  if (!q) return;
+  var box = document.createElement("ul");
+  box.className = "autocomplete";
+  box.style.display = "none";
+  q.parentNode.appendChild(box);
+  var t;
+  q.addEventListener("input", function () {
+    clearTimeout(t);
+    var v = q.value.trim();
+    if (v.length < 2) { box.style.display = "none"; return; }
+    t = setTimeout(function () {
+      fetch("/suggest?q=" + encodeURIComponent(v)).then(function (r) { return r.json(); }).then(function (data) {
+        var items = (Array.isArray(data) && data[1]) ? data[1] : [];
+        box.innerHTML = "";
+        items.slice(0, 8).forEach(function (it) {
+          var li = document.createElement("li");
+          li.textContent = it;
+          li.addEventListener("click", function () { q.value = it; box.style.display = "none"; });
+          box.appendChild(li);
+        });
+        box.style.display = items.length ? "block" : "none";
+      }).catch(function () { box.style.display = "none"; });
+    }, 200);
+  });
+  document.addEventListener("click", function (e) { if (e.target !== q) box.style.display = "none"; });
+})();

@@ -41,6 +41,7 @@
 
     <div class="results-layout">
       <div class="results-main">
+        {{if .InstantAnswer}}<div class="instant-answer" role="status"><strong>Result:</strong> {{.InstantAnswer}}</div>{{end}}
         {{if eq .Selected "images"}}
         <div class="image-grid">
           {{range .Results}}

@@ -85,6 +85,7 @@ type searchView struct {
 	InfoboxURL       string
 	InfoboxThumbnail string
 	InfoboxEngine    string
+	InstantAnswer    string
 	Page             int
 	PerPage          int
 	TotalPages       int
@@ -289,10 +290,13 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	}
 	paged := response.Results[start:end]
 
+	ia, hasIA := instantAnswer(query)
+
 	view := searchView{
-		Query:      rawQuery,
-		Bang:       bang,
-		Results:    paged,
+		Query:         rawQuery,
+		Bang:          bang,
+		Results:       paged,
+		InstantAnswer: func() string { if hasIA { return ia }; return "" }(),
 		Failures:   response.Failures,
 		HasResults: response.HasResults,
 		Elapsed:    response.Elapsed,
