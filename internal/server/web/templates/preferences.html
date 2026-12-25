@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preferences - SearUp</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/theme.js"></script>
+<link rel="manifest" href="/static/manifest.json"></head>
+<body>
+  <header class="site-header header-simple">
+    <div class="header-bar">
+      <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="24" height="24" class="brand-icon"> SearUp</a>
+      <button class="theme-toggle" type="button" aria-label="Toggle theme">Theme</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Preferences</h1>
+    <p class="muted">Stored locally in your browser. No data leaves your device.</p>
+
+    <h2>Theme</h2>
+    <button type="button" class="theme-toggle" onclick="toggleTheme()">Toggle theme</button>
+
+    <h2>Default engines</h2>
+    <p class="muted">Checked engines are used when you do not pick any on the search page.</p>
+    <div class="engine-picker-grid" id="pref-engines">
+      {{range .Engines}}
+      <label class="engine-checkbox"><input type="checkbox" value="{{.}}" checked> {{.}}</label>
+      {{end}}
+    </div>
+    <button type="button" id="save-prefs">Save</button>
+  </main>
+
+  <footer class="site-footer">
+    <p><a href="/">Search</a> &middot; <a href="/engines">Engines</a> &middot; <a href="https://eskridd.github.io/SearUp/">Docs</a></p>
+  </footer>
+
+  <script>
+  (function () {
+    var key = "searup-prefs";
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(key) || "{}"); } catch (e) {}
+    var boxes = document.querySelectorAll("#pref-engines input");
+    if (saved.engines) {
+      boxes.forEach(function (b) { b.checked = saved.engines.indexOf(b.value) !== -1; });
+    }
+    document.getElementById("save-prefs").addEventListener("click", function () {
+      var picks = [];
+      boxes.forEach(function (b) { if (b.checked) picks.push(b.value); });
+      localStorage.setItem(key, JSON.stringify({ engines: picks }));
+      alert("Saved");
+    });
+  })();
+  </script>
+</body>
+</html>

@@ -59,6 +59,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /search", s.handleSearch)
 	mux.HandleFunc("GET /suggest", s.handleSuggest)
 	mux.HandleFunc("GET /engines", s.handleEngines)
+	mux.HandleFunc("GET /preferences", s.handlePreferences)
 	mux.HandleFunc("GET /robots.txt", s.handleRobots)
 	mux.HandleFunc("GET /healthz", s.handleHealth)
 	mux.HandleFunc("GET /metrics", s.handleMetrics)
@@ -229,6 +230,11 @@ func (s *Server) handleEngines(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	s.templates.ExecuteTemplate(w, "engines.html", map[string]interface{}{"Engines": rows})
+}
+
+func (s *Server) handlePreferences(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_ = s.templates.ExecuteTemplate(w, "preferences.html", searchView{Engines: s.engineNames()})
 }
 
 func (s *Server) handleHome(w http.ResponseWriter, r *http.Request) {
