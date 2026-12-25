@@ -17,6 +17,8 @@
 
 > No AI. Pure web results. Zero tracking. Zero ads.
 
+**Status:** Stable. Not actively developed day-to-day; maintained as needed.
+
 SearUp sends your query to multiple search engines at once, deduplicates and ranks the results, and renders them in a minimal web interface. Runs on your own hardware, keeps no search history, needs no account.
 
 ## Install
