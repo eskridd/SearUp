@@ -3,6 +3,8 @@ FROM golang:1.23-alpine AS build
 
 WORKDIR /src
 
+RUN apk add --no-cache ca-certificates
+
 COPY go.mod go.sum ./
 RUN go mod download
 
@@ -10,9 +12,9 @@ COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/searup ./cmd/searup
 
 # Runtime stage: static binary only.
-FROM alpine:3.20
+FROM scratch
 
-RUN apk add --no-cache ca-certificates && adduser -D -u 65534 nonroot
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=build /out/searup /searup
 COPY config/engines.yaml /etc/searup/engines.yaml
 
