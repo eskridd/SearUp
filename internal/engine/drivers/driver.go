@@ -146,11 +146,22 @@ func ModelsFromItems(items []interface{}, name string, mapping map[string]string
 			continue
 		}
 		results = append(results, models.SearchResult{
-			Title:     title,
-			URL:       FieldFromMap(m, mapping["url"]),
-			Snippet:   strings.TrimSpace(StripHTML(rawFieldFromMap(m, mapping["snippet"]))),
-			Engine:    name,
-			Thumbnail: FieldFromMap(m, mapping["thumbnail"]),
+			Title:   title,
+			URL:     FieldFromMap(m, mapping["url"]),
+			Snippet: strings.TrimSpace(StripHTML(rawFieldFromMap(m, mapping["snippet"]))),
+			Engine:  name,
+			Thumbnail: func() string {
+				t := FieldFromMap(m, mapping["thumbnail"])
+				if t != "" {
+					return t
+				}
+				u := FieldFromMap(m, mapping["url"])
+				lower := strings.ToLower(u)
+				if strings.HasSuffix(lower, ".jpg") || strings.HasSuffix(lower, ".jpeg") || strings.HasSuffix(lower, ".png") || strings.HasSuffix(lower, ".gif") || strings.HasSuffix(lower, ".webp") {
+					return u
+				}
+				return ""
+			}(),
 		})
 	}
 	return results

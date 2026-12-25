@@ -59,6 +59,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /search", s.handleSearch)
 	mux.HandleFunc("GET /suggest", s.handleSuggest)
 	mux.HandleFunc("GET /engines", s.handleEngines)
+	mux.HandleFunc("GET /robots.txt", s.handleRobots)
 	mux.HandleFunc("GET /healthz", s.handleHealth)
 	mux.HandleFunc("GET /metrics", s.handleMetrics)
 	mux.HandleFunc("GET /favicon.svg", s.handleFavicon)
@@ -293,10 +294,15 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	ia, hasIA := instantAnswer(query)
 
 	view := searchView{
-		Query:         rawQuery,
-		Bang:          bang,
-		Results:       paged,
-		InstantAnswer: func() string { if hasIA { return ia }; return "" }(),
+		Query:   rawQuery,
+		Bang:    bang,
+		Results: paged,
+		InstantAnswer: func() string {
+			if hasIA {
+				return ia
+			}
+			return ""
+		}(),
 		Failures:   response.Failures,
 		HasResults: response.HasResults,
 		Elapsed:    response.Elapsed,
@@ -382,6 +388,11 @@ func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintf(w, "# HELP searup_engines_enabled Number of enabled engines\n")
 	fmt.Fprintf(w, "# TYPE searup_engines_enabled gauge\n")
 	fmt.Fprintf(w, "searup_engines_enabled %d\n", len(s.cfg.EnabledEngines()))
+}
+
+func (s *Server) handleRobots(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	_, _ = w.Write([]byte("User-agent: *\nDisallow: /search\nDisallow: /suggest\n"))
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
@@ -622,4 +633,3 @@ type gzipResponseWriter struct {
 func (g *gzipResponseWriter) Write(b []byte) (int, error) {
 	return g.Writer.Write(b)
 }
-

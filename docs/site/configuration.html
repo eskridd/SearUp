@@ -99,6 +99,18 @@
           <tr><td><code>opensearch</code></td><td>OpenSearch JSON / XML</td><td><code>endpoint</code>, <code>format</code></td></tr>
         </table>
       </div>
+
+      <h2>Endpoints</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Endpoint</th><th>Description</th></tr>
+          <tr><td><code>GET /search?q=...&format=json</code></td><td>JSON search API returning results, failures, and elapsed time</td></tr>
+          <tr><td><code>GET /suggest?q=...</code></td><td>Autocomplete suggestions (JSON array)</td></tr>
+          <tr><td><code>GET /metrics</code></td><td>Prometheus-style metrics</td></tr>
+          <tr><td><code>GET /opensearch.xml</code></td><td>Browser OpenSearch descriptor</td></tr>
+          <tr><td><code>GET /robots.txt</code></td><td>Robots exclusion rules</td></tr>
+        </table>
+      </div>
     </main>
   </div>
 

@@ -242,7 +242,7 @@ func RunAll(ctx context.Context, engines []Engine, query string, opts Options, c
 	wg.Wait()
 
 	response := Response{Query: query, Elapsed: time.Since(started)}
-	seen := make(map[string]struct{}, len(results))
+	seen := make(map[string]int, len(results))
 	for _, r := range results {
 		if r.Engine == "" {
 			continue
@@ -256,11 +256,24 @@ func RunAll(ctx context.Context, engines []Engine, query string, opts Options, c
 			if key == "" {
 				continue
 			}
-			if _, ok := seen[key]; ok {
+			result.Snippet = truncateSnippet(result.Snippet)
+			result.Engines = []string{result.Engine}
+			if idx, ok := seen[key]; ok {
+				existing := &response.Results[idx]
+				existing.Engines = append(existing.Engines, result.Engine)
+				w := opts.Weights[result.Engine]
+				if w == 0 {
+					w = 1
+				}
+				existing.Score += w + 0.5
 				continue
 			}
-			seen[key] = struct{}{}
-			result.Snippet = truncateSnippet(result.Snippet)
+			w := opts.Weights[result.Engine]
+			if w == 0 {
+				w = 1
+			}
+			result.Score = w
+			seen[key] = len(response.Results)
 			response.Results = append(response.Results, result)
 		}
 	}
@@ -272,11 +285,6 @@ func RunAll(ctx context.Context, engines []Engine, query string, opts Options, c
 		weights = map[string]float64{}
 	}
 	sort.SliceStable(response.Results, func(i, j int) bool {
-		wi := weights[response.Results[i].Engine]
-		wj := weights[response.Results[j].Engine]
-		if wi != wj {
-			return wi > wj
-		}
 		if response.Results[i].Score != response.Results[j].Score {
 			return response.Results[i].Score > response.Results[j].Score
 		}

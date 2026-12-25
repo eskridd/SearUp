@@ -59,7 +59,7 @@
             <a class="result-title" href="{{.URL}}" rel="noopener noreferrer">{{.Title}}</a>
             <a class="result-url" href="{{.URL}}" rel="noopener noreferrer">{{.URL}}</a>
             {{if .Snippet}}<p class="result-snippet">{{.Snippet}}</p>{{end}}
-            <span class="engine-pill">{{.Engine}}</span>
+            <span class="engine-pill">{{if .Engines}}{{range $i,$e := .Engines}}{{if $i}} · {{end}}{{$e}}{{end}}{{else}}{{.Engine}}{{end}}</span>
           </li>
           {{end}}
         </ol>
