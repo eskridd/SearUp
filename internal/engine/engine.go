@@ -253,13 +253,19 @@ func RunAll(ctx context.Context, engines []Engine, query string, opts Options, c
 			response.Failures = append(response.Failures, r.Engine)
 			continue
 		}
-		for _, result := range r.Results {
+		for i, result := range r.Results {
 			key := dedupeKey(result.URL)
 			if key == "" {
 				continue
 			}
 			result.Snippet = truncateSnippet(result.Snippet)
 			result.Engines = []string{result.Engine}
+			// position-aware weight: higher rank on source engine = higher base score
+			w := opts.Weights[result.Engine]
+			if w == 0 {
+				w = 1
+			}
+			posWeight := w * (1.0 / float64(i+1))
 			if idx, ok := seen[key]; ok {
 				existing := &response.Results[idx]
 				// avoid duplicate engine badges
@@ -272,19 +278,11 @@ func RunAll(ctx context.Context, engines []Engine, query string, opts Options, c
 				}
 				if !dup {
 					existing.Engines = append(existing.Engines, result.Engine)
-					w := opts.Weights[result.Engine]
-					if w == 0 {
-						w = 1
-					}
-					existing.Score += w + 0.5
+					existing.Score += posWeight + 0.5
 				}
 				continue
 			}
-			w := opts.Weights[result.Engine]
-			if w == 0 {
-				w = 1
-			}
-			result.Score = w
+			result.Score = posWeight
 			seen[key] = len(response.Results)
 			response.Results = append(response.Results, result)
 		}
