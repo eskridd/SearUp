@@ -1,6 +1,9 @@
 package server
 
 import (
+	"crypto/md5"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"math"
 	"regexp"
@@ -12,6 +15,15 @@ var mathExpr = regexp.MustCompile(`^[\d\s\+\-\*\/\(\)\.\%^]+$`)
 
 func instantAnswer(query string) (string, bool) {
 	q := strings.TrimSpace(query)
+	lower := strings.ToLower(q)
+	if strings.HasPrefix(lower, "md5 ") {
+		h := md5.Sum([]byte(strings.TrimSpace(q[4:])))
+		return hex.EncodeToString(h[:]), true
+	}
+	if strings.HasPrefix(lower, "sha256 ") {
+		h := sha256.Sum256([]byte(strings.TrimSpace(q[7:])))
+		return hex.EncodeToString(h[:]), true
+	}
 	if !mathExpr.MatchString(q) {
 		return "", false
 	}
