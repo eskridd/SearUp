@@ -1,0 +1,16 @@
+{
+  "name": "SearUp",
+  "short_name": "SearUp",
+  "description": "Privacy-respecting, self-hosted metasearch engine",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#54487a",
+  "icons": [
+    {
+      "src": "/static/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

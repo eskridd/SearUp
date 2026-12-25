@@ -57,3 +57,10 @@
     highlightSnippets();
   });
 })();
+
+// Keyboard shortcuts
+document.addEventListener("keydown", function (e) {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+  if (e.key === "/") { e.preventDefault(); var q = document.getElementById("q"); if (q) q.focus(); }
+  if (e.key === "Escape") { var q = document.getElementById("q"); if (q) { q.value = ""; q.blur(); } }
+});
