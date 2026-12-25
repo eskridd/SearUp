@@ -293,6 +293,13 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	paged := response.Results[start:end]
 
 	ia, hasIA := instantAnswer(query)
+	if !hasIA {
+		q := strings.ToLower(strings.TrimSpace(query))
+		if q == "ip" || q == "my ip" || q == "myip" {
+			ia = s.clientIP(r)
+			hasIA = true
+		}
+	}
 
 	view := searchView{
 		Query:   rawQuery,
