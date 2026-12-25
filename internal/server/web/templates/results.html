@@ -82,6 +82,14 @@
     </details>
     {{end}}
 
+    {{if gt .TotalPages 1}}
+    <nav class="pagination" aria-label="Pagination">
+      {{if gt .Page 1}}<a href="?q={{.Query}}&page={{sub .Page 1}}">Prev</a>{{end}}
+      <span>Page {{.Page}} of {{.TotalPages}}</span>
+      {{if lt .Page .TotalPages}}<a href="?q={{.Query}}&page={{add .Page 1}}">Next</a>{{end}}
+    </nav>
+    {{end}}
+
     {{else if not .Error}}
     <div class="notice notice-info" role="status"><p>No results for that query.</p></div>
     {{end}}

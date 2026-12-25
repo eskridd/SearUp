@@ -12,6 +12,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -33,7 +34,10 @@ type Server struct {
 }
 
 func New(cfg config.Config, engines []engine.Engine, log *slog.Logger) (*Server, error) {
-	tmpl, err := template.New("").ParseFS(webFS, "web/templates/*.html")
+	tmpl, err := template.New("").Funcs(template.FuncMap{
+		"add": func(a, b int) int { return a + b },
+		"sub": func(a, b int) int { return a - b },
+	}).ParseFS(webFS, "web/templates/*.html")
 	if err != nil {
 		return nil, fmt.Errorf("parse templates: %w", err)
 	}
@@ -53,8 +57,10 @@ func (s *Server) Routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", s.handleHome)
 	mux.HandleFunc("GET /search", s.handleSearch)
+	mux.HandleFunc("GET /suggest", s.handleSuggest)
 	mux.HandleFunc("GET /engines", s.handleEngines)
 	mux.HandleFunc("GET /healthz", s.handleHealth)
+	mux.HandleFunc("GET /metrics", s.handleMetrics)
 	mux.HandleFunc("GET /favicon.svg", s.handleFavicon)
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.FS(staticSub()))))
 	mux.HandleFunc("/", s.handleNotFound)
@@ -79,8 +85,10 @@ type searchView struct {
 	InfoboxURL       string
 	InfoboxThumbnail string
 	InfoboxEngine    string
+	Page             int
+	PerPage          int
+	TotalPages       int
 }
-
 type rateLimiter struct {
 	mu      sync.Mutex
 	buckets map[string]*bucket
@@ -256,10 +264,35 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	if response.Elapsed >= time.Second {
 		elapsedStr = fmt.Sprintf("%.2f s", response.Elapsed.Seconds())
 	}
+	page := 1
+	if p := r.URL.Query().Get("page"); p != "" {
+		if n, err := strconv.Atoi(p); err == nil && n > 0 {
+			page = n
+		}
+	}
+	perPage := 20
+	total := len(response.Results)
+	totalPages := (total + perPage - 1) / perPage
+	if totalPages < 1 {
+		totalPages = 1
+	}
+	if page > totalPages {
+		page = totalPages
+	}
+	start := (page - 1) * perPage
+	end := start + perPage
+	if start > total {
+		start = total
+	}
+	if end > total {
+		end = total
+	}
+	paged := response.Results[start:end]
+
 	view := searchView{
 		Query:      rawQuery,
 		Bang:       bang,
-		Results:    response.Results,
+		Results:    paged,
 		Failures:   response.Failures,
 		HasResults: response.HasResults,
 		Elapsed:    response.Elapsed,
@@ -267,6 +300,9 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		Engines:    s.engineNames(),
 		Categories: s.cfg.Categories(),
 		Selected:   strings.Join(categories, ","),
+		Page:       page,
+		PerPage:    perPage,
+		TotalPages: totalPages,
 	}
 	if !response.HasResults {
 		if len(response.Failures) == len(engines) {
@@ -306,6 +342,42 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.render(w, r, "results.html", view)
+}
+
+func (s *Server) handleSuggest(w http.ResponseWriter, r *http.Request) {
+	q := strings.TrimSpace(r.URL.Query().Get("q"))
+	if q == "" {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte("[]"))
+		return
+	}
+	client := &http.Client{Timeout: 2 * time.Second}
+	req, err := http.NewRequest("GET", "https://duckduckgo.com/ac/?q="+url.QueryEscape(q)+"&type=list", nil)
+	if err != nil {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte("[]"))
+		return
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte("[]"))
+		return
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+	w.Header().Set("Content-Type", "application/json")
+	_, _ = w.Write(body)
+}
+
+func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/plain; version=0.0.4")
+	fmt.Fprintf(w, "# HELP searup_engines_total Number of configured engines\n")
+	fmt.Fprintf(w, "# TYPE searup_engines_total gauge\n")
+	fmt.Fprintf(w, "searup_engines_total %d\n", len(s.engines))
+	fmt.Fprintf(w, "# HELP searup_engines_enabled Number of enabled engines\n")
+	fmt.Fprintf(w, "# TYPE searup_engines_enabled gauge\n")
+	fmt.Fprintf(w, "searup_engines_enabled %d\n", len(s.cfg.EnabledEngines()))
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
@@ -546,3 +618,4 @@ type gzipResponseWriter struct {
 func (g *gzipResponseWriter) Write(b []byte) (int, error) {
 	return g.Writer.Write(b)
 }
+
